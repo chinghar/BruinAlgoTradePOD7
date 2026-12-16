@@ -79,6 +79,7 @@ def network_targets(q, mem, dates, p, net_id):
     fw, cw = m["fourier_window_days"], m["coherence_window_days"]
     ahead = np.arange(lag + 1, lag + hold + 1)
     rows, diag = [], {"tests": 0, "peaks": 0, "weeks": 0, "traded": 0, "coh": []}
+    f_prev = None
     for t in dates:
         i = int(np.searchsorted(days, np.datetime64(t)))
         diag["weeks"] += 1
@@ -108,6 +109,10 @@ def network_targets(q, mem, dates, p, net_id):
             diag["peaks"] += int(pk.sum())
             if pk.any():
                 f[pk] = fourier.sine_forecast(X[pk], k[pk], ahead)
+        a_s = m.get("forecast_smooth", 0.0)
+        if a_s > 0:                                   # EMA of mode forecasts across this quarter's signal dates
+            f = f if f_prev is None else a_s * f_prev + (1 - a_s) * f
+            f_prev = f
         if m.get("mode_weight", "return") == "sharpe":  # Sigma^-1 mu: divide by the mode's formation variance
             f = f / mode_var
         e = Vr @ f

@@ -11,7 +11,7 @@ P = load_params()
 @pytest.mark.parametrize("sig", ["sum", "formation_level", "ou"])
 @pytest.mark.parametrize("t", ["2003-02-14", "2003-03-31", "2004-08-06"])
 def test_scramble_after_t(t, sig):
-    P = with_method(load_params(), mr_signal=sig)
+    P = with_method(load_params(), mr_signal=sig, forecast_smooth=0.5 if sig == "ou" else 0.0)
     t = pd.Timestamp(t)
     m = sy.make_market(seed=2)
     d = m["daily"].copy()
