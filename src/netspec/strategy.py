@@ -70,6 +70,7 @@ def network_targets(q, mem, dates, p, net_id):
     lev = np.nancumsum(Mo, 0)  # cumulative mode level from the window start (signal only, never FFT input)
     ou_b, ou_m = ou_fit(lev[:W])
     mode_var = Mo[:W].var(0)
+    e_sd = E[:W].std(0)
     c_form = coherence(Cf, m["coherence"])
     bad = ~q["alive"][:, mem].all(1) | ~np.isfinite(E).all(1)
     bad[:W] = False
@@ -82,6 +83,9 @@ def network_targets(q, mem, dates, p, net_id):
         i = int(np.searchsorted(days, np.datetime64(t)))
         diag["weeks"] += 1
         if i >= dead or i < max(fw, cw, L) - 1:
+            continue
+        jz = m.get("news_jump_z", 0.0)
+        if jz > 0 and (np.abs(E[i - L + 1: i + 1]) > jz * e_sd).any():  # a member had news in the lookback
             continue
         c = coherence(corr(E[i - cw + 1: i + 1]), m["coherence"])
         diag["coh"].append(c)

@@ -92,6 +92,7 @@ method:                          # starting specification = trial 1 (E5-E8)
   fourier_min_period: 10
   fourier_max_period: 63
   mr_lookback_days: 20           # mean reversion in relative modes
+  news_jump_z: 0.0               # skip a network-week if a member's daily residual exceeded z formation sd in the lookback (added for T14)
   mr_signal: sum                 # sum: last L increments | formation_level: level vs formation-window mean (added for T02) | ou: AR(1) of the level on the formation window, forecast -(1-b^hold)(level-mean) (added for T07)
   mr_entry_z: 0.0                # formation_level only: trade a mode only if |level dev| >= z x formation sd (added for T03)
   mode_weight: return            # return | sharpe: divide mode forecasts by formation variance (added for T08)
