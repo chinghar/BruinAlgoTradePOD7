@@ -100,5 +100,6 @@ method:                          # starting specification = trial 1 (E5-E8)
   mode_weight: return            # return | sharpe: divide mode forecasts by formation variance (added for T08)
   hold_days: 5
   no_trade_band: 0.25            # keep a network's drifted book if L1 change / L1 target < this
+  beta_neutral: false            # also neutralize each network to members' formation market and sector betas (added for T23)
   band_level: network            # network (E17) | stock: keep a stock's drifted weight if |target - drifted| < band x mean |target| (added for T20)
   exec_lag_days: 1

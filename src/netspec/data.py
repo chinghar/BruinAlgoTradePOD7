@@ -165,11 +165,11 @@ def build_quarter(d, F, F_next, p):
     E = Y - a - bm * m[:, None] - bs * S
     return {"F": np.datetime64(F), "days": days, "n_win": W, "permno": pool.astype(np.int64),
             "sector": c.sector.to_numpy().astype(np.int16), "exch": c.exch.to_numpy().astype(np.int16),
-            "dv": c.dv.to_numpy(), "resid": E.astype(np.float32),
+            "dv": c.dv.to_numpy(), "resid": E.astype(np.float32), "beta_m": bm, "beta_s": bs,
             "alive": PRC[pool].notna().to_numpy()}
 
 
-def build_split(p, split):
+def build_split(p, split, add_betas=False):
     """Quarter caches and the compact daily return file used for holding returns."""
     lo, hi = guard.ranges(p)[split]
     out = _proc(p, split)
@@ -199,6 +199,19 @@ def build_split(p, split):
             q = build_quarter(cache["d"], pd.Timestamp(F), pd.Timestamp(Fn), p)
             np.savez_compressed(path, **q)
             print(f"quarter {pd.Timestamp(F).date()}: pool {len(q['permno'])}", flush=True)
+        elif add_betas and "beta_m" not in np.load(path).files:  # add betas; every stored array must reproduce
+            key = (start.year, pd.Timestamp(Fn).year)
+            if cache.get("key") != key:
+                need = range(start.year, pd.Timestamp(Fn).year + 1)
+                cache = {"key": key, "d": add_sector(load_daily(p, pd.Timestamp(need[0], 1, 1) if need[0] > lo.year
+                                                                 else lo, min(pd.Timestamp(need[-1], 12, 31), hi),
+                                                                 split), ff)}
+            q = build_quarter(cache["d"], pd.Timestamp(F), pd.Timestamp(Fn), p)
+            old = dict(np.load(path))
+            for k, v in old.items():
+                assert np.array_equal(v, q[k], equal_nan=v.dtype.kind == "f"), f"{path.name}: {k} changed"
+            np.savez_compressed(path, **q)
+            print(f"betas added {pd.Timestamp(F).date()}", flush=True)
         pool_ids |= set(np.load(path)["permno"].tolist())
     dpath = out / "daily_ret.parquet"
     if not dpath.exists():
@@ -227,7 +240,7 @@ def load_daily_ret(p, split):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="v2 DEV data: pull CRSP and build quarter caches")
-    ap.add_argument("step", choices=["pull", "build"])
+    ap.add_argument("step", choices=["pull", "build", "betas"])
     a = ap.parse_args(argv)
     p = load_params()
     if a.step == "pull":
@@ -235,7 +248,7 @@ def main(argv=None):
         pull(db, p, "dev")
         db.close()
     else:
-        build_split(p, "dev")
+        build_split(p, "dev", add_betas=a.step == "betas")
 
 
 if __name__ == "__main__":

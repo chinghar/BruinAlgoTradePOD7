@@ -111,7 +111,11 @@ def network_targets(q, mem, dates, p, net_id):
         if m.get("mode_weight", "return") == "sharpe":  # Sigma^-1 mu: divide by the mode's formation variance
             f = f / mode_var
         e = Vr @ f
-        w = e - e.mean()
+        if m.get("beta_neutral", False):  # dollar-, market- and sector-neutral inside the network (formation betas)
+            X = np.column_stack([np.ones(len(e)), q["beta_m"][mem], q["beta_s"][mem]])
+            w = e - X @ np.linalg.lstsq(X, e, rcond=None)[0]
+        else:
+            w = e - e.mean()
         g = np.abs(w).sum()
         if not np.isfinite(g) or g == 0:
             continue
