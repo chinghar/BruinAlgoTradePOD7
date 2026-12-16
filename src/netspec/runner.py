@@ -132,6 +132,32 @@ def diagnosis(tid, text):
     append({"type": "diagnosis", "id": tid, "text": text, "utc": _now()})
 
 
+def null_diagnostic(tid, n=None):
+    """E10 random networks for a trial that did not reach gate 4: a report diagnostic, never a gate verdict."""
+    p = load_params()
+    p["method"] = method_of(tid, read_log())
+    s = p["splits"]["dev"]
+    n = n or p["gates"]["dev"]["n_null"]
+    qs, daily = data.load_quarters(p, "dev"), data.load_daily_ret(p, "dev")
+    res = strategy.run(qs, daily, p, s["eval_start"], s["eval_end"])
+    real = sharpe(net(stats.window(res["periods"], s["eval_start"], s["eval_end"]), p["costs"]["main_bps"]),
+                  p["costs"]["periods_per_year"])
+    pers, fb = strategy.null_draws(qs, res["nets"], daily, p, s["eval_start"], s["eval_end"], n,
+                                   p["random_networks"]["seed"])
+    ns = stats.null_sharpe(pers, p, s["eval_start"], s["eval_end"])
+    gross = np.array([sharpe(stats.window(x, s["eval_start"], s["eval_end"]).gross, 52) for x in pers])
+    OUT.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"net_sharpe": ns, "gross_sharpe": gross}).to_parquet(OUT / f"{tid}_nulls.parquet")
+    e = {"type": "null_diagnostic", "id": tid, "utc": _now(), "n": n, "real_net_sharpe": real,
+         "null_median": float(np.median(ns)), "null_p95": float(np.percentile(ns, 95)),
+         "share_null_above_real": float((ns >= real).mean()), "null_gross_median": float(np.median(gross)),
+         "fallbacks": fb, "note": "diagnostic only: the trial failed DSR, so gate 4 was not reached (E3a)"}
+    append(e)
+    print(f"✅ random networks for {tid}: real {real:.2f} vs null p95 {e['null_p95']:.2f} "
+          f"(median {e['null_median']:.2f}, {e['share_null_above_real']:.1%} of draws >= real)")
+    return e
+
+
 # ---------------------------------------------------------------- freeze, VAL, HOLDOUT
 
 def _hashes():
@@ -257,6 +283,9 @@ def main(argv=None):
     vl = sp.add_parser("val")
     vl.add_argument("--look", type=int, required=True)
     vl.add_argument("--id", required=True)
+    nd = sp.add_parser("nulls")
+    nd.add_argument("--id", required=True)
+    nd.add_argument("--n", type=int)
     sp.add_parser("holdout")
     a = ap.parse_args(argv)
     if a.cmd == "trial":
@@ -267,6 +296,8 @@ def main(argv=None):
         diagnosis(a.id, a.text)
     elif a.cmd == "freeze":
         print(freeze(a.id))
+    elif a.cmd == "nulls":
+        null_diagnostic(a.id, a.n)
     elif a.cmd == "val":
         val_look(a.look, a.id)
     else:
