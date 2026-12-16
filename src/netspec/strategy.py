@@ -115,7 +115,9 @@ def network_targets(q, mem, dates, p, net_id):
         g = np.abs(w).sum()
         if not np.isfinite(g) or g == 0:
             continue
-        w = w / g * (c if m["size_by_coherence"] else 1.0)
+        if m.get("network_norm", "gross") == "gross":  # each network scaled to its budget
+            w = w / g
+        w = w * (c if m["size_by_coherence"] else 1.0)  # with network_norm none, w stays in forecast units
         if m.get("budget_invvol", False):             # equal risk per network: trailing book vol of the unit book
             v = (E[i - cw + 1: i + 1] @ (w / np.abs(w).sum())).std()
             w = w / v if v > 0 else w * 0
