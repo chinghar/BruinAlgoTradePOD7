@@ -111,7 +111,7 @@ def trial(tid, parent, change, reason, expected, kind="trial"):
     res["attrib"].to_parquet(OUT / f"{tid}_attrib.parquet")
     res["descs"].to_parquet(OUT / f"{tid}_networks.parquet")
     sh = [g[f"sharpe_{b}bps"] for b in p["costs"]["bps"]]
-    audit = bool(max(abs(x) for x in sh) > p["budget"]["sharpe_audit"])
+    audit = bool(max(sh) > p["budget"]["sharpe_audit"])  # a large positive Sharpe suggests lookahead
     entry = {"type": "result" if kind == "trial" else "ablation_result", "id": tid, "utc": _now(),
              "status": "audit_required" if audit else ("pass" if g["pass"] else "fail"),
              **{k: v for k, v in g.items()}, "diag": res["diag"], "diagnostics": diagnose(res, per, p)}
