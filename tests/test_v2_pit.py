@@ -8,7 +8,7 @@ from netspec import load_params, strategy, synthetic as sy, with_method
 P = load_params()
 
 
-@pytest.mark.parametrize("sig", ["sum", "formation_level"])
+@pytest.mark.parametrize("sig", ["sum", "formation_level", "ou"])
 @pytest.mark.parametrize("t", ["2003-02-14", "2003-03-31", "2004-08-06"])
 def test_scramble_after_t(t, sig):
     P = with_method(load_params(), mr_signal=sig)

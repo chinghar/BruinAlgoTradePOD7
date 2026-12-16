@@ -44,6 +44,18 @@ def random_networks(q, nets, rng):
     return out, fallback
 
 
+def ou_fit(lev):
+    """Per column: lev[t+1] = a + b lev[t] + e on the formation window. Modes with b outside (0, 1) get b = 1
+    (no reversion: zero forecast)."""
+    x, y = lev[:-1], lev[1:]
+    xm, ym = x.mean(0), y.mean(0)
+    b = ((x - xm) * (y - ym)).sum(0) / ((x - xm) ** 2).sum(0)
+    ok = (b > 0) & (b < 1)
+    b = np.where(ok, b, 1.0)
+    m = np.where(ok, (ym - b * xm) / np.where(ok, 1 - b, 1.0), 0.0)
+    return b, m
+
+
 def network_targets(q, mem, dates, p, net_id):
     """Rows (date, permno, net, w) for one network over the signal dates of its quarter, plus diagnostics."""
     m, s = p["method"], p["surrogate"]
@@ -56,6 +68,7 @@ def network_targets(q, mem, dates, p, net_id):
     Vr = V[:, :-1]  # relative modes; the top (network-wide) mode is not traded
     Mo = E @ Vr
     lev = np.nancumsum(Mo, 0)  # cumulative mode level from the window start (signal only, never FFT input)
+    ou_b, ou_m = ou_fit(lev[:W])
     bad = ~q["alive"][:, mem].all(1) | ~np.isfinite(E).all(1)
     bad[:W] = False
     dead = int(np.argmax(bad)) if bad.any() else len(days)
@@ -74,6 +87,8 @@ def network_targets(q, mem, dates, p, net_id):
             continue
         if m.get("mr_signal", "sum") == "sum":          # last L increments
             f = -(hold / L) * Mo[i - L + 1: i + 1].sum(0)
+        elif m["mr_signal"] == "ou":                     # AR(1) of each mode's level on the formation window
+            f = -(1 - ou_b ** hold) * (lev[i] - ou_m)
         else:                                            # formation_level: spread vs its formation-window mean
             dev = lev[i] - lev[:W].mean(0)
             f = -(hold / L) * dev
