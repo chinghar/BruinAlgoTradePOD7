@@ -55,6 +55,7 @@ def network_targets(q, mem, dates, p, net_id):
     _, V = np.linalg.eigh(Cf)
     Vr = V[:, :-1]  # relative modes; the top (network-wide) mode is not traded
     Mo = E @ Vr
+    lev = np.nancumsum(Mo, 0)  # cumulative mode level from the window start (signal only, never FFT input)
     bad = ~q["alive"][:, mem].all(1) | ~np.isfinite(E).all(1)
     bad[:W] = False
     dead = int(np.argmax(bad)) if bad.any() else len(days)
@@ -71,7 +72,10 @@ def network_targets(q, mem, dates, p, net_id):
         diag["coh"].append(c)
         if c < m["coherence_min"]:
             continue
-        f = -(hold / L) * Mo[i - L + 1: i + 1].sum(0)
+        if m.get("mr_signal", "sum") == "sum":          # last L increments
+            f = -(hold / L) * Mo[i - L + 1: i + 1].sum(0)
+        else:                                            # formation_level: spread vs its formation-window mean
+            f = -(hold / L) * (lev[i] - lev[:W].mean(0))
         if m["fourier"]:
             X = Mo[i - fw + 1: i + 1].T
             pk, k = fourier.test(X, m, s)
