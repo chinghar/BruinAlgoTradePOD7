@@ -116,6 +116,9 @@ def network_targets(q, mem, dates, p, net_id):
         if not np.isfinite(g) or g == 0:
             continue
         w = w / g * (c if m["size_by_coherence"] else 1.0)
+        if m.get("budget_invvol", False):             # equal risk per network: trailing book vol of the unit book
+            v = (E[i - cw + 1: i + 1] @ (w / np.abs(w).sum())).std()
+            w = w / v if v > 0 else w * 0
         diag["traded"] += 1
         rows.append(pd.DataFrame({"date": pd.Timestamp(t), "permno": q["permno"][mem], "net": net_id, "w": w}))
     return rows, diag, desc
