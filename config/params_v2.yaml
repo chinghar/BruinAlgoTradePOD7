@@ -85,6 +85,7 @@ method:                          # starting specification = trial 1 (E5-E8)
   coherence: entropy             # entropy | purity | top_share | avgcorr | none
   coherence_window_days: 63
   coherence_min: 0.10            # trade a network only if coherence >= this
+  coherence_rel_min: 0.0         # trade only if current coherence >= this x formation coherence (added for T09)
   size_by_coherence: true        # network gross budget proportional to coherence
   fourier: true
   fourier_window_days: 252

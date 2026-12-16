@@ -70,6 +70,7 @@ def network_targets(q, mem, dates, p, net_id):
     lev = np.nancumsum(Mo, 0)  # cumulative mode level from the window start (signal only, never FFT input)
     ou_b, ou_m = ou_fit(lev[:W])
     mode_var = Mo[:W].var(0)
+    c_form = coherence(Cf, m["coherence"])
     bad = ~q["alive"][:, mem].all(1) | ~np.isfinite(E).all(1)
     bad[:W] = False
     dead = int(np.argmax(bad)) if bad.any() else len(days)
@@ -84,7 +85,7 @@ def network_targets(q, mem, dates, p, net_id):
             continue
         c = coherence(corr(E[i - cw + 1: i + 1]), m["coherence"])
         diag["coh"].append(c)
-        if c < m["coherence_min"]:
+        if c < m["coherence_min"] or c < m.get("coherence_rel_min", 0.0) * c_form:
             continue
         if m.get("mr_signal", "sum") == "sum":          # last L increments
             f = -(hold / L) * Mo[i - L + 1: i + 1].sum(0)
