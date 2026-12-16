@@ -69,6 +69,7 @@ def network_targets(q, mem, dates, p, net_id):
     Mo = E @ Vr
     lev = np.nancumsum(Mo, 0)  # cumulative mode level from the window start (signal only, never FFT input)
     ou_b, ou_m = ou_fit(lev[:W])
+    mode_var = Mo[:W].var(0)
     bad = ~q["alive"][:, mem].all(1) | ~np.isfinite(E).all(1)
     bad[:W] = False
     dead = int(np.argmax(bad)) if bad.any() else len(days)
@@ -102,6 +103,8 @@ def network_targets(q, mem, dates, p, net_id):
             diag["peaks"] += int(pk.sum())
             if pk.any():
                 f[pk] = fourier.sine_forecast(X[pk], k[pk], ahead)
+        if m.get("mode_weight", "return") == "sharpe":  # Sigma^-1 mu: divide by the mode's formation variance
+            f = f / mode_var
         e = Vr @ f
         w = e - e.mean()
         g = np.abs(w).sum()
