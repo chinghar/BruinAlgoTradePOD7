@@ -75,7 +75,11 @@ def network_targets(q, mem, dates, p, net_id):
         if m.get("mr_signal", "sum") == "sum":          # last L increments
             f = -(hold / L) * Mo[i - L + 1: i + 1].sum(0)
         else:                                            # formation_level: spread vs its formation-window mean
-            f = -(hold / L) * (lev[i] - lev[:W].mean(0))
+            dev = lev[i] - lev[:W].mean(0)
+            f = -(hold / L) * dev
+            zmin = m.get("mr_entry_z", 0.0)
+            if zmin > 0:                                 # trade only large divergences (GGR-style entry)
+                f = np.where(np.abs(dev) >= zmin * lev[:W].std(0), f, 0.0)
         if m["fourier"]:
             X = Mo[i - fw + 1: i + 1].T
             pk, k = fourier.test(X, m, s)
