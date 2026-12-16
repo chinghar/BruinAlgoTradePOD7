@@ -63,3 +63,21 @@ cached (DECISIONS.md D23). Delete a cached file in `data/raw/` to force it to be
 - `src/podseven/sealed_runner.py`: the one out-of-sample run (§2.4, §2.8)
 - `src/podseven/synthetic.py`: seeded synthetic market in the real on-disk formats
 - `config/params.yaml`: every parameter; `DECISIONS.md` explains each open choice
+
+## v2 (branch `v2-networks`): small correlation networks, density matrix, Fourier
+
+v1 is tagged `v1-tnic` and its files are unchanged. v2 lives in `src/netspec/`, with its rules in
+`config/params_v2.yaml` and `DECISIONS_V2.md` (locked at Phase 0), tests in `tests/test_v2_*.py`,
+reports in `reports_v2/` and data in `data/v2/` (git-ignored). It uses no TNIC, 10-K, Compustat or CCM data.
+
+| Step | Command | Output |
+|---|---|---|
+| DEV pull (1997-2014) | `PYTHONPATH=src .venv/bin/python -m netspec.data pull` | `data/v2/raw/crsp_{year}.parquet`, `crsp_dsedelist_dev.parquet` |
+| DEV caches | `PYTHONPATH=src .venv/bin/python -m netspec.data build` | `data/v2/proc/dev/q_*.npz`, `daily_ret.parquet` |
+| one trial | `PYTHONPATH=src .venv/bin/python -m netspec.runner trial --id T01 --reason ... --expected ...` | appends to `reports_v2/trials.jsonl` |
+| VAL look (max 3) | `PYTHONPATH=src .venv/bin/python -m netspec.runner val --look 1 --id <trial>` | `reports_v2/val_looks.jsonl`, `reports_v2/val_look_1.md` |
+| HOLDOUT (authors, once) | `PYTHONPATH=src .venv/bin/python -m netspec.runner holdout` | `data/v2/holdout.lock`, `reports_v2/holdout_result.md` |
+| tests | `.venv/bin/python -m pytest tests/test_v2_*.py` | guard, density matrix, Fourier, recovery, PIT, runners |
+
+Splits: DEV 2000-2014 (all design), VAL 2015-2024 (at most 3 looks; not pristine, since v1 was tested there),
+HOLDOUT 1973-1996 (never opened by us). `reports_v2/final.md` holds the verdict.

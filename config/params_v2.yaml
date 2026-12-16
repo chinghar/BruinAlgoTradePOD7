@@ -67,7 +67,7 @@ pool:                            # E4
 residual:                        # E5
   window_days: 252
 
-null:
+random_networks:                 # E10 (renamed from `null:`, which YAML reads as None; E21)
   seed: 20261216
 
 surrogate:                       # E7

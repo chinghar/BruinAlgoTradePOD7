@@ -67,3 +67,8 @@ The only positive result v2 can report is a trading strategy that makes money af
 
 - **E18 Logs.** `reports_v2/trials.jsonl`: one `plan` line before the run (id, parent, change, reason, expected effect) and one `result` line after (all gate numbers, turnover, gross Sharpe, Fourier peak share, networks per quarter, diagnosis, status pass/fail/void). `reports_v2/val_looks.jsonl` likewise for VAL. Reports go in `reports_v2/`, never in `reports/`.
 - **E19 Ablations** for the final report (not trials, never used to choose a configuration): the final configuration with no density matrix (`coherence: none`), with no Fourier (`fourier: false`), and with average correlation in place of the density matrix (`coherence: avgcorr`). Because they are looked at, they are logged in trials.jsonl as `ablation` entries and counted in N for the DSR of any later trial.
+
+## Phase 1 corrections (before any trial)
+
+- **E20 HOLDOUT criteria and runner.** The brief sets no separate HOLDOUT gate, so `runner.holdout` applies the VAL gate's criteria unchanged (net Sharpe ≥ 0.5, net alpha t ≥ 2.13, above the 95th percentile of 200 random networks) to 1973-1996. It verifies the freeze record's hashes, creates `data/v2/holdout.lock` (exclusive, never deleted), pulls 1970-1996 CRSP into `data/v2/raw`, and writes `reports_v2/holdout_result.md`. It was tested only on a synthetic market dated 1971-1975.
+- **E21 Config key bug.** `params_v2.yaml` named the random-network seed block `null:`, which YAML parses as the value None, so the seed could not be read. Renamed to `random_networks:` before any trial ran. The seed value (20261216) and every gate, split, cost and budget are unchanged.
