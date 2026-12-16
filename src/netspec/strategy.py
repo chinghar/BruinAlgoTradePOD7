@@ -197,6 +197,11 @@ def backtest(T, sd, daily, p, end):
                 keep = band > 0 and (ws - hn).abs().sum() < band * ws.abs().sum()
                 parts.append(hn if keep else ws)
             w = pd.concat(parts)
+            if m.get("band_level", "network") == "stock" and band > 0:  # per-stock band, works across re-formation
+                ws_all = g.set_index("permno").w
+                hs = h.reindex(ws_all.index).fillna(0.0)
+                tol = band * ws_all.abs().mean()
+                w = hs.where((ws_all - hs).abs() < tol, ws_all)
             pos, neg = w.clip(lower=0).sum(), (-w).clip(lower=0).sum()
             w = pd.Series(np.where(w > 0, w / pos if pos else 0, np.where(w < 0, w / neg if neg else 0, 0.0)),
                           index=w.index)
