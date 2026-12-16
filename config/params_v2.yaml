@@ -1,0 +1,96 @@
+# v2 (netspec): small Pearson-correlation networks, density matrix, Fourier.
+# LOCKED at Phase 0. Splits, gates, costs and budgets below must never change after the
+# Phase 0 commit (hard rule 1). Trial-level method parameters live under `method` and are
+# changed only through logged trials (reports_v2/trials.jsonl), one change per trial, as
+# overrides on top of these starting values (= trial 1). Every choice is explained in DECISIONS_V2.md.
+
+splits:                          # E1, E2: allowed date ranges, checked on BOTH start and end
+  dev:
+    warmup_start: "1997-01-01"
+    eval_start: "2000-01-01"
+    eval_end: "2014-12-31"
+    subperiods: [["2000-01-01", "2007-12-31"], ["2008-01-01", "2014-12-31"]]
+  val:
+    warmup_start: "2013-01-01"
+    eval_start: "2015-01-01"
+    eval_end: "2024-12-31"
+    max_looks: 3
+  holdout:
+    warmup_start: "1970-01-01"
+    eval_start: "1973-01-01"
+    eval_end: "1996-12-31"
+
+budget:
+  max_trials: 40                 # every configuration whose performance is looked at counts
+  sharpe_audit: 2.0              # any Sharpe above this: assume lookahead and audit first
+
+costs:
+  bps: [0, 10, 20]               # one-way, on v1's drift-adjusted turnover
+  main_bps: 10                   # all gates use this
+  periods_per_year: 52
+
+factors: [Mkt-RF, SMB, HML, RMW, CMA, Mom, ST_Rev]   # FF5 + momentum + short-term reversal
+
+gates:
+  dev:
+    sharpe_min: 0.5              # net, whole DEV eval window
+    subperiod_sharpe_min: 0.0    # net Sharpe strictly > 0 in each subperiod
+    dsr_min: 0.95
+    dsr_min_trials: 10           # N = max(10, trials so far)
+    alpha_t_min: 2.0             # net alpha > 0 and NW t >= this
+    null_pct: 95                 # net Sharpe strictly above this percentile of random networks
+    n_null: 200
+  val:
+    sharpe_min: 0.5
+    alpha_t_min: 2.13            # 2.0 adjusted for 3 looks (E9)
+    null_pct: 95
+    n_null: 200
+
+data:
+  crsp_library: crsp
+  shrcd: [10, 11]
+  exchcd: [1, 2, 3]
+  missing_perf_dlret: -0.30      # same as v1 D2 (apply_delisting)
+  raw: data/v2/raw
+  proc: data/v2/proc
+  french_src: data/raw           # v1's cached Ken French zips are copied, never modified
+
+pool:                            # E4
+  formation_months: [3, 6, 9, 12]   # last trading day of each quarter
+  min_price: 5.0
+  min_history_days: 252          # all 252 daily returns in the window must be present
+  dollar_volume_days: 60
+  dollar_volume_pct: 60          # strictly above this percentile within exchange group
+  exchange_groups: [[1, 2], [3]] # NYSE+AMEX vs Nasdaq
+  one_per_permco: true
+
+residual:                        # E5
+  window_days: 252
+
+null:
+  seed: 20261216
+
+surrogate:                       # E7
+  n: 1000
+  pct: 95
+  phi_step: 0.01
+  seed: 7
+
+method:                          # starting specification = trial 1 (E5-E8)
+  link_min_corr: 0.30            # link: Pearson residual corr >= this in BOTH halves of the window
+  link_rule: clique              # a new member must link to every current member
+  net_min: 5
+  net_max: 8
+  max_networks: 10
+  coherence: entropy             # entropy | purity | top_share | avgcorr | none
+  coherence_window_days: 63
+  coherence_min: 0.10            # trade a network only if coherence >= this
+  size_by_coherence: true        # network gross budget proportional to coherence
+  fourier: true
+  fourier_window_days: 252
+  fourier_min_period: 10
+  fourier_max_period: 63
+  mr_lookback_days: 20           # mean reversion in relative modes
+  hold_days: 5
+  no_trade_band: 0.25            # keep a network's drifted book if L1 change / L1 target < this
+  exec_lag_days: 1
