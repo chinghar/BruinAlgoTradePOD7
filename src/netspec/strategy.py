@@ -118,6 +118,8 @@ def network_targets(q, mem, dates, p, net_id):
         e = Vr @ f
         if m.get("beta_neutral", False):  # dollar-, market- and sector-neutral inside the network (formation betas)
             X = np.column_stack([np.ones(len(e)), q["beta_m"][mem], q["beta_s"][mem]])
+            if m.get("neutral_liq", False):          # members' log 60-day median dollar volume at formation
+                X = np.column_stack([X, np.log(q["dv"][mem])])
             if m.get("neutral_mom", False):          # members' 12-month relative residual performance at formation
                 X = np.column_stack([X, E[:W].sum(0)])
             w = e - X @ np.linalg.lstsq(X, e, rcond=None)[0]
