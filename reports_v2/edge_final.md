@@ -23,7 +23,8 @@ Disclosures, detailed below:
 |---|---|---|---|---|---|
 | Exploration 1998-2024 | 324 | 0.97 | 7.4% | 5.2% | 4.15 |
 | Most recent 5 years, 2020-2024 | 60 | 1.69 | 10.8% (cum. +54%) | 9.9% | 2.93 |
-| **Sealed run, as executed: 1984-10 to 1996-12** | 147 | 1.84 | 13.5% | 11.8% | **6.06** |
+| Sealed run, as executed: 1984-10 to 1996-12 (window bug) | 147 | 1.84 | 13.5% | 11.8% | 6.06 |
+| **Sealed, window corrected (audit 3): 1984-11 to 1996-12** | 146 | 2.28 | 12.0% | 10.4% | **5.94** |
 
 - **Gate:** alpha t >= 2.33 (pass), >= 100 monthly bets (147, pass), recent-5-year net > 0 (pass).
 - **Turnover:** about 0.95 per month.
@@ -33,8 +34,7 @@ Disclosures, detailed below:
 ## Rule-6 audit (net/gross Sharpe near or above 2)
 - **Bug found in the evaluation, not the strategy.** The run checked ">= 50 names per leg" on the formation date, but returns are labelled by realization date.
   - So the window included one month (realized 1984-10) whose book held 2 longs and 1 short. That book earned +19% gross.
-  - Auto mode blocked an exact recomputation on the sealed slice after the run, and it was not worked around.
-  - Estimate from already-reported aggregates with that month removed: about 12.0%/yr net, net SR about 2.3, alpha t far above 2.33. The month adds mostly volatility. The pass does not depend on it, but the exact corrected figures are not computed.
+  - With the user's approval, the same frozen strategy was recomputed on the correctly applied window (`confirm_1_corrected.json`, AUDIT1c): 146 months, net 12.0%/yr, net SR 2.28 (gross 2.54), alpha 10.4%/yr, t 5.94 (6.10 without ST_Rev). Still a pass. The month only added volatility.
 - **No timing leak.** An event study around the point-in-time known date (1985-96) puts the price reaction on days -1 and 0. The book enters at the close of day +1 or later.
   - In 1984-96, I/B/E/S activation dates equal announcement dates, so point-in-time safety there rests on announcement dates. The event study supports them.
 - **The drift is real and gradual.** Top-minus-bottom cumulative abnormal return from day 2 is +0.9% by day 21, +2.3% by day 42 and +3.5% by day 63. That is about 1.2%/month, matching the book's gross return.
@@ -72,6 +72,7 @@ Pattern across failures: gross edges exist, but outside SUE they live in short-h
 - `confirm_1.md`: frozen rules and code hash.
 - `confirm_1_result.json`: as-run result.
 - `confirm_1_audit.json`, `confirm_1_audit2.json`: rule-6 diagnostics.
+- `confirm_1_corrected.json`: corrected-window recomputation (audit 3).
 - `audit_log.jsonl`: openings of the audit mode.
 - Code: `src/netspec/edge/`, `scripts/v2edge/`.
 - Tests: `tests/test_v2e_*.py` cover the seal, PIT scrambling and a pure-noise market.
