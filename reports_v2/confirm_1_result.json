@@ -1,0 +1,46 @@
+{
+ "run": 1,
+ "candidate": "C1 PEAD/SUE",
+ "utc": "2026-12-17T07:32:02.888647+00:00",
+ "result": {
+  "start": "1984-10-31",
+  "end": "1996-12-31",
+  "months": 147,
+  "sr_gross": 2.026420186936479,
+  "sr_net": 1.836100693899979,
+  "ann_net": 0.13496423134672353,
+  "turnover": 0.951752139516844,
+  "alpha_ann": 0.11752135682978965,
+  "alpha_t": 6.060637447175008,
+  "alpha_t_no_strev": 6.229979678991523,
+  "betas": {
+   "Mkt-RF": -0.023,
+   "SMB": -0.132,
+   "HML": 0.345,
+   "RMW": 0.125,
+   "CMA": -0.573,
+   "Mom": 0.143,
+   "ST_Rev": 0.062
+  },
+  "min_leg": 72,
+  "window_rule_start": "1984-10-31",
+  "pass_alpha": true,
+  "pass_coverage": true,
+  "pass_recent5": true,
+  "PASS": true,
+  "subperiods": {
+   "1973-1984": {
+    "months": 3,
+    "sr_net": null
+   },
+   "1985-1990": {
+    "months": 72,
+    "sr_net": 2.1687404689930956
+   },
+   "1991-1996": {
+    "months": 72,
+    "sr_net": 2.3736561504232805
+   }
+  }
+ }
+}
