@@ -24,7 +24,7 @@ def surprises(s, a, lk):
     m["surp"] = m["value"] - m["meanest"]
     hh = pd.to_numeric(m["anntims"].astype(str).str[:2], errors="coerce")
     after = hh.isna() | (hh >= 16)
-    ad = m["anndats"] + np.where(after, 1, 0) * BDay(1) if False else m["anndats"].where(~after, m["anndats"] + BDay(1))
+    ad = m["anndats"].where(~after, m["anndats"] + BDay(1))
     m["kd"] = pd.concat([ad, m["actdats"]], axis=1).max(axis=1)
     m = m.merge(lk, on="ticker")
     m = m[(m["anndats"] >= m["sdate"]) & (m["anndats"] <= m["edate"])]

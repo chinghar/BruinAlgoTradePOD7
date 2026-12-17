@@ -10,7 +10,7 @@ import pandas as pd
 from . import data, seal
 
 OUT = seal.ROOT / "data" / "v2" / "edge"
-DELIST = {"late": ["crsp_dsedelist_dev.parquet", "crsp_dsedelist_val.parquet"]}
+DELIST = {"late": ["crsp_dsedelist_dev.parquet", "crsp_dsedelist_val.parquet"], "sealed": ["crsp_dsedelist_holdout.parquet"]}
 
 
 def _delist(seg):
