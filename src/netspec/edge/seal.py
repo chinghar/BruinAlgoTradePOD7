@@ -86,3 +86,19 @@ def confirm_run(n):
         yield lock
     finally:
         _STATE["open"] = None
+
+
+@contextmanager
+def audit_run(n, purpose):
+    """Post-run diagnostics of an already-run, frozen candidate (rule 6 audits). Needs confirm_n.lock and
+    reports_v2/confirm_n_result.json to exist; never usable before a run. Each opening is logged."""
+    n = int(n)
+    if not (ROOT / "data" / "v2" / f"confirm_{n}.lock").exists() or not (ROOT / "reports_v2" / f"confirm_{n}_result.json").exists():
+        raise SealError(f"audit of run {n} needs its lock and result")
+    with open(ROOT / "reports_v2" / "audit_log.jsonl", "a") as f:
+        f.write(json.dumps({"run": n, "purpose": purpose, "utc": datetime.now(timezone.utc).isoformat()}) + "\n")
+    _STATE["open"] = f"audit{n}"
+    try:
+        yield
+    finally:
+        _STATE["open"] = None
