@@ -1,5 +1,11 @@
 # v2 edge search (brief of 2026-12-16): final report
 
+> **CORRECTION, 2026-12-31: the PASS below is unreliable. Do not cite or trade it.**
+> The earnings surprise (SUE) subtracts a split-adjusted consensus (`ibes.statsum_epsus`) from an unadjusted actual
+> (`ibes.actu_epsus`), so later stock splits leak into the signal. With the inputs fixed, C1's 1998-2024 net Sharpe falls from
+> 0.97 to 0.07 (alpha t -0.49). The 1984-1996 confirmation run used the same mixed inputs and has not been rerun.
+> Details: `reports_heat/RESULTS.md`. The rest of this report is unchanged.
+
 ## End state: PASS, with three disclosures
 Candidate C1 passed confirmation run 1 of 5. C1 is post-earnings-announcement drift on analyst-consensus surprises (SUE), traded in US stocks above the NYSE median. No other run was used.
 
