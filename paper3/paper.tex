@@ -1,0 +1,721 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{Right but Not Tradable\\
+\large A Day--Night Stock Strategy That Passes a Test Fixed in Advance and Fails on Price Impact}
+\author{[Authors to fill]}
+\date{Draft, 31 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We report a stock strategy that passed every condition we had fixed in advance, was reproduced by a second
+program, and still does not survive realistic trading costs. The strategy moves a market-neutral book of
+liquid stocks at every closing and every opening auction: one portfolio is held overnight, another during
+the day. Its forecasts use only each stock's own past night and day returns. They start from what US stocks
+taught and adapt to each market. All design choices were made on US data. One run on Japan, Australia, Canada
+and seven European countries in 2020--2024 gave a net Sharpe ratio of 3.96 from daily and 2.52 from monthly
+returns, with an alpha $t$-statistic of 6.59. One run on the held-back period 2025--2026 gave 2.58 and 2.76. A
+rebuild from the raw price files matches the daily returns with a correlation above 0.999. But the test charged a flat
+1.5 basis points per dollar traded, whatever the size of the trade. With impact that grows with trade
+size, under rules fixed before computing, a \$50 million book pays about 121 basis points to earn 7.4, and the
+result is a large loss. Later we applied the lowest square-root estimates in a study of US auctions. No book size
+then reaches a net Sharpe ratio of 1; the best is 0.71, at \$300 thousand. Only a linear impact rule, which later
+work finds too low, leaves a window of about \$0.3 to 3 million. We conclude that the return pattern is
+real in the data, that most of the measured profit is not, and that a flat cost per trade can carry a strategy through an otherwise
+strict test.
+\end{abstract}
+
+\bigskip
+\noindent\textbf{Keywords:} overnight returns; intraday returns; opening and closing auctions; price impact;
+transaction costs; pre-specified tests; replication.
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+A stock's return over a day has two parts. One is earned overnight, between the closing and the next opening
+price. The other is earned while the market is open. \citet{lps2019} show that the two behave
+differently: stocks that did well at night tend to do well at night again, stocks that did well during the day tend to do
+well during the day again, and each part tends to reverse the other. The pattern lasts for years and appears in
+ten countries.
+
+This suggests a strategy with two portfolios. One is held from close to open, the other from open to close, and the
+book moves from one to the other at both auctions, every day. The cost is obvious: it trades twice a day. Whether
+anything is left after costs is the question of this paper.
+
+\paragraph{What we did.} We built such a book with an optimizer that weighs each expected gain against risk and against
+the cost of the trade. We designed it on US stocks, froze the code, and ran it once on foreign stocks for
+2020--2024. After it passed, we ran it once on 2025--2026. We then did two further checks: a second program written
+from the raw files, and realistic trading costs charged on the same trades.
+
+\paragraph{What we found.}
+\begin{enumerate}[nosep]
+  \item \emph{It passes.} The net Sharpe ratio is 3.96 (daily) and 2.52 (monthly) in 2020--2024, and 2.58 and 2.76 in
+        2025--2026. All four markets are profitable in both periods. Every condition fixed in advance is met
+        (Section~\ref{sec:results}).
+  \item \emph{The calculation is right.} The second program gives the same daily returns, with a correlation of 0.9993 and
+        0.9997 (Section~\ref{sec:rebuild}).
+  \item \emph{It does not survive realistic costs.} The passing test charged 1.5 basis points (bps) per dollar traded at any
+        size. With price impact, a \$50 million book loses heavily in both periods, in all four markets and in all three cost cases
+        (Section~\ref{sec:costs}).
+  \item \emph{Small size does not clearly rescue it.} Under the lowest square-root estimates of \citet{gjw2025}, the
+        best net Sharpe ratio at any size is 0.71 in 2020--2024 and 0.46 in 2025--2026.
+\end{enumerate}
+
+\paragraph{Contributions.} First, we show that a rule taught by US night and day returns forecasts night and day returns in four
+other markets, before costs, on data that no design choice had seen. Second, we document a failure that the usual
+safeguards did not catch. Rules written in advance, a single run, a held-back period, a correction for the
+number of strategies tried and an independent rebuild all said yes. The error was in an assumption that none of them
+tests: that a trade costs the same whatever its size. Third, we give the size of the book at which the
+profit disappears under several impact estimates from US auctions.
+
+We do not present the strategy as an investment. No money was traded.
+
+% =====================================================================
+\section{Related work}
+\label{sec:lit}
+
+\paragraph{Night and day returns.} \citet{lps2019} document the persistence of night and day returns and the reversal between them in the United States and
+in nine other large markets, among them Japan, Australia, Canada and Germany. They remark that trading in and out at
+this frequency may be profitable after costs for investors who execute well, and leave the question open.
+\citet{wang2026} finds a similar pattern across linked firms in the US: high overnight returns of a firm's peers are
+followed by high overnight returns of the firm, which reverse during the day. \citet{lgdc2026} forecast the intraday returns of Chinese
+stocks from US returns.
+
+\paragraph{Forecasting abroad.} \citet{cjz2025} forecast international stock returns with machine learning and find that
+models trained in each market do better than models trained in the US. We use both sources: US data set the starting
+point, and each market's own data gain weight every quarter.
+
+\paragraph{Trading costs.} \citet{nmv2016} show that costs remove much of the return of high-turnover anomalies. \citet{cw2026} study about
+200 published anomalies and find that after 2005 the median return among stocks that are not very small is so low that
+modest costs would remove it. \citet{gp2013} derive the best way to trade on forecasts when trading is costly; our solver
+handles one auction at a time and is simpler than theirs.
+
+\paragraph{Impact in auctions.} \citet{gjw2025} estimate price impact in US opening and closing auctions. They find that impact grows with the
+square root of the order size, that a linear rule understates it for the usual range of orders, and that opening auctions are illiquid. An earlier linear estimate by \citet{jw2022} is much lower.
+\citet{scm2023} study auctions in Paris and find a different shape: no impact for very small orders, then a linear part, then a steeper one for very large orders. The shape of the
+impact of small orders therefore remains an open question, and our conclusion for small books depends on it.
+
+\paragraph{What is new.} We found no earlier paper that tests one cost-aware book moving between a night and a day portfolio
+through both auctions, taught in one country and adapted in others, with results after costs. This statement rests on web
+searches, not on a systematic review.
+
+% =====================================================================
+\section{The strategy}
+\label{sec:strategy}
+
+\subsection{Signals}
+
+Let $n_{i,t}$ be the return of stock $i$ from the close of day $t-1$ to the open of day $t$, and $d_{i,t}$ its return from the
+open to the close of day $t$. Splits and dividends are counted in the night. Both returns are measured relative to the average stock of the
+market's universe, and values beyond 25\% are capped. A day without an official opening price counts as one single night move, because a position could not have been left at
+the open.
+
+For each stock there are ten signals: the average night return and the average day return over the last
+$w = 1, 5, 21, 126$ and $252$ days, multiplied by $\sqrt{w}$, divided by the stock's volatility for that part of the day over the last 60
+days, and limited to the range from $-4$ to $4$.
+
+The timing leaves a margin. The order for the closing auction of day $t$ uses nights up to $t$ and days up to $t-1$; the day that is
+just ending is not used. The order for the opening auction of day $t+1$ uses nights and days up to $t$; the night
+that has just ended is not used.
+
+\subsection{Forecasts}
+
+The next night return and the next day return, each divided by the stock's volatility, are forecast with two ridge regressions on the ten signals. They
+are refitted every quarter on outcomes already known. The weight of old data halves every ten years. With $A$ the weighted sum of
+squares and cross-products of the signals, and $b$ the weighted sum of signals times outcomes, the coefficients are
+\begin{equation}
+\beta = \left(A + 0.01\,\frac{\mathrm{tr}(A)}{10}\,I\right)^{-1} b .
+\end{equation}
+
+Opening prices abroad exist in our data only from the middle of 2018. Each market therefore starts from the US: the US values
+of $A$ and $b$, known at the end of the previous quarter, are added with the weight of 100{,}000 stock-days, which is about one year of a market with 400
+stocks. The US data end in 2024, so later quarters keep the last US values.
+
+The coefficients show the known pattern. In the last quarter of the test period, past night returns forecast the next night with a positive sign, in every window and market except one.
+Past day returns forecast it with a negative sign over windows of 5, 21 and 126 days in all four markets. The last single day is different: its sign is positive in all four.
+
+\subsection{The book}
+
+At each auction the solver chooses the holdings $w$ that maximize
+\begin{equation}
+f^{\top} w - \frac{\gamma}{2}\, w^{\top} \Sigma\, w - c \sum_i |w_i - w_i^{0}| - h \sum_i \max(-w_i, 0),
+\qquad |w_i| \le 0.02 ,
+\end{equation}
+where $f$ is the forecast in return units, $w^{0}$ are the holdings before the auction, $c$ is the cost per dollar that the solver is told, $h$ is the
+borrowing cost of a short position for one night (zero for the day book), and $\gamma = 230$. The risk matrix $\Sigma$ has common
+factors for the market, size, momentum, volatility and about 15 industry groups, with one factor per country in the
+European block, plus each stock's own variance. Factor covariances use the last 250 days.
+
+The solver was told a cost of 8 bps per dollar traded and a borrowing cost of 1\% a year. The test charged 1.5 bps and 0.5\%. The
+higher figure was chosen on US data because it makes the book trade less (Section~\ref{sec:usdesign}). \emph{Neither figure
+depends on the size of the trade.} This is the weakness that Section~\ref{sec:costs} exposes.
+
+Market neutrality is not imposed; it follows from the risk term. On average the net position was below 1\% of the gross position, in both books and both periods. A stock
+that leaves the universe gets a forecast of zero and is sold when the gain in risk covers the cost of selling. For that reason the book also holds
+stocks outside the universe: in 2020--2024 it held about 1{,}080 names on average, while the four universes together have about 790.
+
+Each market runs its own forecasts and its own risk model with the same settings. The final book is the plain sum of the four.
+
+% =====================================================================
+\section{Data and markets}
+\label{sec:data}
+
+US prices for the design are from CRSP, 2004--2024. Foreign prices are from Compustat Global, and those for Toronto from Compustat North
+America. All returns are in local currency.
+
+We chose markets that have an opening and a closing auction and no transaction tax on this trade. The United Kingdom, France, Italy,
+Spain and Hong Kong were left out for their taxes. Table~\ref{tab:markets} lists the rest. A stock is in the universe if it traded at least \$10 million a day on average over the
+last 21 days, had a price above a floor that keeps one tick small, and had a return on at least 120 of the last 126 days.
+The European block uses only days on which all its markets were open.
+
+\begin{table}[ht]
+\centering
+\caption{Markets}
+\label{tab:markets}
+\begin{tabular}{lllr}
+\toprule
+Market & Countries & Price floor & Stocks a day, 2020--2024 \\
+\midrule
+Japan & Japan & 500 yen & 380--441 \\
+Australia & Australia & 5 dollars & 60--68 \\
+Canada & Canada & 5 dollars & 95--109 \\
+Europe & Germany, Netherlands, Switzerland, & 5 euros or francs, & 198--241 \\
+ & Sweden, Norway, Denmark, Finland & 30 crowns & \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Yearly averages, lowest and highest. The usable data start on 6 September 2018, in Canada on 3 July 2018. The years to 2019 are used for learning only.
+\end{table}
+
+Two data checks were made. We compounded our daily returns to months and compared them with the public monthly returns of \citet{jkp2023} for 57{,}541
+stock-months in 2019--2024. The correlation is 0.9997 in Japan, 0.9992 in Australia, 0.9998 in Canada and 0.997 in Europe. That file is built from the
+same Compustat source, so this checks splits and dividends, not the prices themselves. We also compared Toronto and New York opening
+prices for 115 Canadian firms traded in both places. The average gap per firm is $-0.6$ bps, so there is no general bias.
+
+% =====================================================================
+\section{Protocol}
+\label{sec:protocol}
+
+\subsection{The search that led here}
+
+This is the thirtieth idea in one search. The other 29 failed or were dropped; Appendix~\ref{app:search} lists them. Counting
+variants, we use 70 strategies in the correction for multiple testing. The direct
+predecessor was the same kind of book on US stocks. It reached a net Sharpe ratio of 4.49 on its design years 2006--2012 and 0.76 in its one
+run on 2013--2024, and failed.
+
+\subsection{Rules}
+
+The rules for this idea were written down before any night or day return of a foreign stock was computed. They are internal documents: they were not filed with a public
+registry, and no third party can confirm their dates. The code files were hashed before the foreign test, and each test period was protected by a lock file that allows one
+run. The conditions for 2020--2024 were, all required:
+\begin{itemize}[nosep]
+  \item net Sharpe ratio of at least 1, from daily returns, from monthly returns, and after the correction for autocorrelation of \citet{lo2002};
+  \item $t$-statistic of alpha of at least 2, with \citet{nw1987} errors and 10 lags, against the US five factors \citep{ff2015}, momentum and short-term reversal, plus
+        five return series built from the traded stocks of each market: the average night return, the average day return, and the returns to size, momentum and volatility;
+  \item positive net return in 2020 to mid-2022 and in mid-2022 to 2024;
+  \item positive net return with doubled costs (3 bps per trade, 1\% a year for borrowing);
+  \item Deflated Sharpe Ratio \citep{blp2014} of at least 0.95, counting 70 strategies.
+\end{itemize}
+If all were met, the period 2025--2026 would be run once. It needed a positive return and a net Sharpe ratio of at least 0.5.
+
+\subsection{Design on US stocks}
+\label{sec:usdesign}
+
+Two settings were chosen on US data (Table~\ref{tab:design}). The first was how fast old data lose weight. The second was the cost that the solver is told. With 3 bps, the book failed
+at doubled costs. With 8 bps it traded far less and passed. The US book could also use the returns of each firm's product-market peers. No such network exists for the
+foreign stocks, so we ran the US book once more without peers. It still met the US conditions, and this version went abroad.
+
+\begin{table}[ht]
+\centering
+\caption{Design on US stocks, 2013--2024}
+\label{tab:design}
+\begin{tabular}{llrrrrr}
+\toprule
+Cost told & Half-life & \multicolumn{2}{c}{Net Sharpe} & Alpha $t$ & \multicolumn{2}{c}{Doubled costs} \\
+ & & daily & monthly & & daily & monthly \\
+\midrule
+3 bps & 1 year & 0.30 & 0.32 & 0.32 & -- & -- \\
+3 bps & 3 years & 1.11 & 1.18 & 2.94 & -- & -- \\
+3 bps & 10 years & 1.26 & 1.11 & 2.80 & $-1.52$ & $-1.41$ \\
+5 bps & 10 years & -- & -- & -- & 0.05 & 0.04 \\
+8 bps & 10 years & 1.35 & 1.16 & 3.81 & 0.70 & 0.62 \\
+8 bps, no peers & 10 years & 1.16 & 1.09 & 3.28 & 0.55 & 0.53 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize These years had been used before, by the predecessor. The numbers are design numbers, not evidence. The ten-year half-life was kept because its worst period was best. A dash means that the case was not run.
+\end{table}
+
+% =====================================================================
+\section{Results with flat costs}
+\label{sec:results}
+
+\subsection{The test and the held-back period}
+
+Table~\ref{tab:main} gives the outcome. Every condition that applied to each period is met. All figures are scaled to a volatility of
+10\% a year. Before costs, the Sharpe ratio is 5.09 in 2020--2024. Most of it comes from the night: 5.38 for the night book against 1.73 for the
+day book.
+
+\begin{table}[ht]
+\centering
+\caption{Outcome of the two runs, flat cost of 1.5 bps per dollar traded}
+\label{tab:main}
+\begin{tabular}{lrrr}
+\toprule
+ & Needed & 2020--2024 & 2025--2026 \\
+\midrule
+Net Sharpe, daily returns & 1 & 3.96 & 2.58 \\
+Net Sharpe, monthly returns & 1 & 2.52 & 2.76 \\
+Net Sharpe, corrected for autocorrelation & 1 & 1.23 & not used \\
+Alpha, \% a year & & 33.5 & 24.2 \\
+Alpha, $t$-statistic & 2 & 6.59 & 3.61 \\
+Net return, first part, \% a year & $>0$ & 67.7 & 27.1 \\
+Net return, second part, \% a year & $>0$ & 11.5 & 24.4 \\
+Doubled costs: net Sharpe, daily & $>0$ & 2.78 & 1.76 \\
+Doubled costs: net Sharpe, monthly & $>0$ & 1.94 & 1.90 \\
+Deflated Sharpe Ratio & 0.95 & 1.00 & 0.86 \\
+Largest loss from a peak, \% & & $-7.6$ & $-6.7$ \\
+Traded per day, multiple of capital & & 2.77 & 1.90 \\
+Gross positions, multiple of capital & & 6.8 & 4.1 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize The column ``Needed'' applies to 2020--2024. The held-back period needed a positive return and a Sharpe ratio of 0.5; its other figures are for information. It ends on 29 December 2026, in Canada on 30 December. The US factors end on 30 October 2026; with
+the home-built factors alone the $t$-statistic for 2025--2026 is 3.5. The autocorrelation correction is not reliable with 24 months.
+\end{table}
+
+The result is spread across markets, but it fades over the years (Table~\ref{tab:years}). In 2020 the book earned 104\%, about half of the total
+for 2020--2024. In 2024 it earned 10\%. Without 2020 the net Sharpe ratio for the test period is 2.79. The ten best days bring 15.5\% of the profit.
+
+\begin{table}[ht]
+\centering
+\caption{By year and by market, flat cost of 1.5 bps}
+\label{tab:years}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & 2020 & 2021 & 2022 & 2023 & 2024 & 2025 & 2026 \\
+\midrule
+Net return, \% & 104.4 & 48.8 & 23.2 & 17.9 & 10.0 & 28.0 & 25.1 \\
+Net Sharpe, daily & 7.51 & 4.38 & 2.59 & 2.60 & 1.22 & 3.52 & 2.06 \\
+Gross gain per dollar traded, bps & 9.95 & 6.53 & 5.04 & 7.69 & 5.15 & 9.05 & 5.86 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrr}
+\toprule
+Net Sharpe, daily & Japan & Australia & Canada & Europe \\
+\midrule
+2020--2024 & 1.59 & 2.75 & 2.16 & 2.72 \\
+2025--2026 & 0.99 & 0.81 & 1.64 & 2.23 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Audits}
+
+After the test passed, we looked for errors that could explain it. Nothing was re-tuned.
+
+\paragraph{Late signals.} If one bad price entered both a signal and the return that follows, the profit would vanish when signals are used one day late.
+It shrinks but remains: the net Sharpe ratio is 1.00 in Japan, 2.55 in Australia, 1.83 in Canada and 2.10 in Europe.
+
+\paragraph{The US start.} With each market's own data only, the ratios are 1.06, 3.04, 1.70 and 2.69. The US data help in Japan and Canada and hurt a little in
+Australia; in Europe they make little difference.
+
+\paragraph{The local auction price.} For Canadian stocks listed in both Toronto and New York, trades filled at Toronto prices earn 7.1 bps per dollar and a net Sharpe ratio of 1.04. The same
+trades filled at New York prices earn 4.3 bps and 0.50. So about 40\% of the gain needs the price of the local auction itself. That
+is already a warning, because this price is the one that a large order moves.
+
+\paragraph{Flat cost levels.} Table~\ref{tab:flat} charges other flat costs on the same trades. The book breaks even at 6.92 bps per dollar in 2020--2024 and at 6.67 in
+2025--2026. At 5 bps the test period as a whole is still positive, but 2022 and 2024 are not. With a borrowing cost of 3\% a year instead of 0.5\%, the ratios are 3.10
+and 2.06.
+
+\begin{table}[ht]
+\centering
+\caption{Net Sharpe ratio at other flat costs, with 1\% a year for borrowing}
+\label{tab:flat}
+\begin{tabular}{lrrrrr}
+\toprule
+Cost per dollar traded, bps & 3 & 4 & 5 & 6 & 7.5 \\
+\midrule
+2020--2024 & 2.78 & 2.09 & 1.38 & 0.66 & $-0.43$ \\
+2025--2026 & 1.76 & 1.28 & 0.80 & 0.32 & $-0.40$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Check 1: a second program}
+\label{sec:rebuild}
+
+A result this good is more often a bug than a discovery. We therefore wrote the whole backtest a second time, from the raw price files and including the US
+part. The second program shares no project code with the first. It receives prices one auction at a time, and a decision can read only what has arrived, so it cannot look
+ahead by construction. It also uses a different optimization method. We fixed in advance that the two agree if their daily net returns have a correlation of at least 0.99
+and their net Sharpe ratios differ by at most 0.1.
+
+They agree (Table~\ref{tab:rebuild}). The first version of the second program did not. In Japan it gave $-0.79$ where the original gave 1.59. A comparison part by part found the
+fault in the new program: its night forecasts were learned from signals that already contained the night to be predicted. We corrected it and report the corrected version.
+
+The second program then tested three simplifications of the original:
+\begin{itemize}[nosep]
+  \item[(a)] Orders are fixed in shares before the auction, at the last known price. The original sizes them at the auction price.
+  \item[(b)] The main listing of a firm, and whether it is followed at all, are decided from earlier volume only. The original used the volume of the whole sample and of the calendar year.
+  \item[(c)] A stock whose prices stop costs 30\% of the position, whether held long or short. The original closed it without gain or loss.
+\end{itemize}
+Only the third matters. In 2020--2024, 449 held stocks stopped, but most had only fallen below the original's yearly volume filter. With change (b), 138 remain. With all three
+changes, the result still passes the Sharpe conditions.
+
+\begin{table}[ht]
+\centering
+\caption{Net Sharpe ratio of the original and of the second program, daily / monthly}
+\label{tab:rebuild}
+\begin{tabular}{lrr}
+\toprule
+ & 2020--2024 & 2025--2026 \\
+\midrule
+Original & 3.96 / 2.52 & 2.58 / 2.76 \\
+Second program & 3.94 / 2.50 & 2.57 / 2.74 \\
+Correlation of daily net returns & 0.9993 & 0.9997 \\
+\midrule
+(a) orders fixed before the auction & 3.96 / 2.50 & 2.56 / 2.71 \\
+(b) listing from earlier volume only & 3.94 / 2.47 & 2.55 / 2.70 \\
+(c) 30\% loss when prices stop & 2.85 / 1.83 & 1.73 / 1.97 \\
+(a), (b) and (c) together & 3.50 / 2.16 & 1.73 / 1.85 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Flat cost of 1.5 bps, as in the test.
+\end{table}
+
+This check has two limits. Both programs were written by the same author, an AI coding assistant working under our direction, so a shared misunderstanding is possible. And both read the
+same price files, so an error in those files would appear in both.
+
+% =====================================================================
+\section{Check 2: realistic costs}
+\label{sec:costs}
+
+\subsection{The check fixed in advance}
+
+We now keep every trade of the second program and change only what it costs. Each dollar traded pays a fee, part of a tick, and price impact. Overnight positions pay financing, and
+15\% of dividends received is lost to tax. Impact follows a square-root rule,
+\begin{equation}
+\mathrm{impact} = k\, \sigma\, \sqrt{\frac{\mathrm{trade}}{\mathrm{daily\ volume}}} ,
+\end{equation}
+where $\sigma$ is the stock's daily volatility and both $\sigma$ and the daily volume are measured over the 21 days before the trade. Three cases were fixed before computing: light, central
+and harsh, with $k = 0.5$, 1 and 1.5 at the close and twice that at the open. Fees are 0.5, 1 and 2 bps, and the share of a tick is 0, one quarter and one half. The rule was that the pass survives if a
+book of \$50 million, in the central case, still has a net Sharpe ratio of at least 1 and an alpha $t$ of at least 2 in 2020--2024, with both halves positive, and a net Sharpe ratio of at least 0.5 in 2025--2026.
+
+It does not survive (Table~\ref{tab:costs}). At \$50 million a dollar traded earns 7.4 bps before costs in 2020--2024 and 7.1 in 2025--2026. It pays about 121 and 107. The loss appears in all three
+cases, in all four markets and also at \$10 million, the smallest size in this check.
+
+\begin{table}[ht]
+\centering
+\caption{Realistic costs on the same trades}
+\label{tab:costs}
+\begin{tabular}{llrrrr}
+\toprule
+Case & Capital & \multicolumn{2}{c}{Cost per dollar traded, bps} & \multicolumn{2}{c}{Net Sharpe, daily} \\
+ & & 2020--2024 & 2025--2026 & 2020--2024 & 2025--2026 \\
+\midrule
+Light & \$10 million & 27.5 & 24.3 & $-10.7$ & $-7.8$ \\
+Light & \$50 million & 60.0 & 53.0 & $-13.8$ & $-17.2$ \\
+Central & \$10 million & 55.6 & 49.2 & $-13.9$ & $-16.3$ \\
+Central & \$50 million & 120.7 & 106.6 & $-14.4$ & $-24.7$ \\
+Harsh & \$10 million & 84.6 & 74.9 & $-14.5$ & $-21.5$ \\
+Harsh & \$50 million & 182.2 & 161.0 & $-14.5$ & $-27.3$ \\
+\midrule
+\multicolumn{2}{l}{Gross gain per dollar traded, bps} & 7.4 & 7.1 & & \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize The gain per dollar does not depend on size, because the trades are the same. The cost includes financing and dividend tax.
+\end{table}
+
+\subsection{A correction, and the size of the book}
+
+The central rule turned out to be too harsh. We had taken its scale from a search summary of \citet{gjw2025}, which gives 17.7 bps for an order of 1\% of daily volume in the closing auction. After reading the paper we
+found that this is the average over all US stocks and is raised by very small ones. The median is 8.4 bps. For large stocks the estimates are 4.5 bps on the NYSE and 10.2 on Nasdaq. For opening auctions their
+coefficients imply 13.4 bps for large NYSE stocks. We leave the verdict of the check as registered and add a second calculation with their own coefficients, which depend
+on each stock's volatility.
+
+This second calculation covers books from \$100 thousand to \$50 million, with a minimum fee of \$1 per order and all other costs as in the central case. \emph{It was added after we had seen the
+failure}, to learn whether any size works. It compares these impact rules:
+\begin{itemize}[nosep]
+  \item no impact;
+  \item a linear rule with 2.35 bps for 1\% of daily volume at the close, the estimate of \citet{jw2022}, and twice that at the open;
+  \item the square-root rules of \citet{gjw2025} for large and small NYSE stocks and for large Nasdaq stocks;
+  \item our light and central square-root rules.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Net Sharpe ratio by size of the book (lower of daily and monthly)}
+\label{tab:size}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{Square root, US estimates} & Square root, \\
+Capital & No impact & Linear & NYSE large & NYSE small & Nasdaq large & our central \\
+\midrule
+\multicolumn{7}{l}{\emph{2020--2024}} \\
+\$100 thousand & 0.04 & 0.00 & $-0.89$ & $-1.04$ & $-3.56$ & $-4.53$ \\
+\$300 thousand & 1.68 & 1.61 & 0.71 & 0.50 & $-3.60$ & $-4.27$ \\
+\$1 million & 2.04 & 1.83 & 0.15 & $-0.35$ & $-7.31$ & $-8.10$ \\
+\$3 million & 2.10 & 1.42 & $-2.32$ & $-3.31$ & $-12.82$ & $-11.87$ \\
+\$10 million & 2.11 & $-1.14$ & $-6.06$ & $-7.41$ & $-17.54$ & $-13.85$ \\
+\$50 million & 2.11 & $-14.27$ & $-13.26$ & $-14.39$ & $-19.54$ & $-14.41$ \\
+\midrule
+\multicolumn{7}{l}{\emph{2025--2026}} \\
+\$100 thousand & $-0.84$ & $-0.86$ & $-1.37$ & $-1.46$ & $-2.71$ & $-3.01$ \\
+\$300 thousand & 1.26 & 1.19 & 0.33 & 0.18 & $-2.09$ & $-2.55$ \\
+\$1 million & 1.93 & 1.71 & 0.23 & $-0.05$ & $-4.02$ & $-4.95$ \\
+\$3 million & 2.05 & 1.40 & $-0.93$ & $-1.42$ & $-7.99$ & $-9.39$ \\
+\$10 million & 2.07 & $-0.13$ & $-3.26$ & $-4.10$ & $-14.68$ & $-16.26$ \\
+\$50 million & 2.08 & $-8.43$ & $-9.33$ & $-10.93$ & $-24.50$ & $-24.72$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Added after the failure of the registered check. All columns include the fees, ticks, financing and dividend tax of the central case and a minimum of \$1 per order.
+\end{table}
+
+Table~\ref{tab:size} and Figure~\ref{fig:size} show the result. Very small books lose to the minimum fee. Large books lose to impact. What lies between depends on the impact rule:
+\begin{itemize}[nosep]
+  \item With any square-root rule, no size reaches 1. The best case is the rule for large NYSE stocks: 0.71 at \$300 thousand in 2020--2024 and 0.46 at \$500 thousand in 2025--2026. With changes (a) to (c)
+        of Section~\ref{sec:rebuild} the best values are 0.33 and $-0.36$.
+  \item With the linear rule, books of about \$0.3 to 3 million stay above 1 in both periods. With changes (a) to (c), the ratio at \$1 million is 1.47 in 2020--2024 and 0.89 in 2025--2026.
+\end{itemize}
+\citet{gjw2025} report that the linear rule understates impact for the usual range of orders. Yet \citet{scm2023} find in Paris that very small orders have no impact at all. We have no measurement of small orders in the
+markets that we trade, so we cannot exclude the window. We can say that it is small, and that it rests on the more favorable of the estimates.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_size.pdf}
+\caption{Net Sharpe ratio by size of the book. The dashed line is the level that the test required. Lines that leave the frame continue downward; Table~\ref{tab:size} has the values.}
+\label{fig:size}
+\end{figure}
+
+Figure~\ref{fig:growth} shows the same trades over time under three cost assumptions. The top line is the result that passed. The other two are what a \$1 million book would have kept.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_growth.pdf}
+\caption{Cumulative net return of the same strategy under three cost assumptions. Returns are summed, not compounded, and scaled to 10\% volatility at flat costs, separately in each period.}
+\label{fig:growth}
+\end{figure}
+
+\subsection{Why the gap is so large}
+
+The gross gain is thin and the trades are concentrated. At \$50 million the book makes about 93 trades at an average opening. Each is worth \$0.3 to 1.0 million, and weighted by value they
+are 5 to 10\% of the stock's daily volume. In the US, the whole opening auction averages only 1.58\% of daily volume \citep{gjw2025}. By that measure, such orders are several times larger than the auction they are sent to. They would not be
+filled at the price that the backtest uses.
+
+The solver had no reason to avoid this. It was told that a dollar costs 8 bps in any stock and at any size, so it sized its trades without regard to a stock's trading volume. The doubled-cost condition did not
+help, because 3 bps at any size is still a cost without size. The missing piece was visible before the test: the design rules contain no amount of capital at all.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the pass means.} The night and day pattern is in the prices. A rule learned mostly in the US ranks foreign stocks correctly for the next night and the next day, in four markets and in two periods,
+and two programs agree on it. As a statement about returns before costs, the evidence is strong.
+
+\paragraph{What the pass does not mean.} It does not mean that somebody could have earned this. Each safeguard answered its own question. The single run protects against tuning on the test data. The held-back period
+guards against luck. The Deflated Sharpe Ratio allows for the number of attempts. The second program protects against bugs. None of them asks whether the cost assumption is true, and with 2.8 times the capital traded every day the cost
+assumption decides the result.
+
+\paragraph{A practical rule.} A pre-specified test of a high-turnover strategy should state the capital and charge impact that depends on trade size, from the first screen on. A flat cost and its double
+are not a stress test of the assumption that matters.
+
+\paragraph{Could a better design work?} A solver that knows about impact would trade less, in larger stocks, and spread its orders. That might leave some profit. We did not try it. The foreign data of 2018--2026 have been used,
+and a redesign that is fitted to them would not be evidence. It would need new data or trading in real time.
+
+% =====================================================================
+\section{Limitations}
+\label{sec:limits}
+
+\begin{itemize}[nosep]
+  \item \emph{Overlap in time.} The settings were chosen on US returns of 2013--2024. The foreign test covers 2020--2024. The stocks differ, but the years overlap, and night and day patterns may move together
+        across countries. Only 2025--2026 is later than every design choice.
+  \item \emph{Earlier use of foreign data.} Monthly returns of foreign stocks through 2024 had been used by two earlier ideas in the search. Night and day returns had not been computed.
+  \item \emph{Factors.} The alpha uses US factors on foreign calendar days, although trading hours differ, and factors built from the traded stocks. Value and profitability abroad are not covered.
+  \item \emph{Impact abroad.} All impact estimates come from US auctions. Impact in Tokyo, Sydney, Toronto and the European exchanges was not measured.
+  \item \emph{Fees.} The fees are our assumption for an institution. We found no public figure. The doubling of impact at the open in our own rules and in the linear rule follows an industry estimate that we
+        read only in summary.
+  \item \emph{Small books.} Orders are not rounded to whole shares or to trading units, such as 100 shares in Tokyo. For a book of a few hundred thousand dollars this would matter.
+  \item \emph{Short selling.} Borrowing costs are assumed. Stocks that cannot be borrowed are not modeled.
+  \item \emph{Leverage and currency.} Gross positions are 4 to 7 times capital. Margin rules and currency effects are not modeled.
+  \item \emph{Fading.} The net return fell in every year of the test period. The recovery in 2025 may not last.
+  \item \emph{Independence.} The rules, code and checks come from one team, and nobody outside has verified them.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We set out to find a strategy that passes a strict test, and found one. It passed on data that it had not seen, passed again on a held-back period, and was reproduced by a second program. It then failed when we charged what trades of its size would
+cost. At \$50 million the cost is about sixteen times the gain. At smaller sizes the answer depends on how little the smallest orders move an auction, and under the square-root rules no size reaches the level that we required. The
+pattern in night and day returns is real, but most of the profit in our backtest came from an assumption about costs. We report both, because the first without the second would mislead.
+
+\section*{Data and code availability}
+
+Prices are licensed from CRSP and Compustat through WRDS and cannot be shared. The rules, the outcome of every run and the code are kept in the project repository, under \texttt{reports\_engine2/}, \texttt{scripts/engine2/} and
+\texttt{src/netspec/edge/}. The figures and the numbers in this draft are produced and checked by scripts in \texttt{paper3/}.
+
+\section*{Use of AI tools}
+
+The code, the analysis and the text of this draft were produced with an AI coding assistant (Claude) under the direction of the authors. The authors are responsible for the content.
+
+% =====================================================================
+\appendix
+
+\section{The search}
+\label{app:search}
+
+Table~\ref{tab:search} lists the ideas before the one in this paper. An idea was dropped when it failed on its design years; its later years were then not run. The upper part of the table has the ideas that reached
+later years, the lower part those that were dropped before.
+
+\begin{table}[ht]
+\centering
+\caption{Earlier ideas and their outcomes}
+\label{tab:search}
+\footnotesize
+\begin{tabular}{llr}
+\toprule
+Idea & Last period run & Net Sharpe \\
+\midrule
+Earnings news spreading over the peer network & 2013--2024 & $-0.10$ \\
+Closed-end fund discounts & 2025--2026 & 0.08 \\
+Blank-check companies above their cash floor & 2013--2024 & 0.73 \\
+Portfolio of funds, takeovers and index options & 2013--2024 & 0.52 \\
+Portfolio of funds, blank-check companies and crypto carry & 2013--2024 & 1.40 \\
+Fund discounts at the close & 2013--2024 & 0.49 \\
+Scheduled flows in index and bond funds & 2013--2024 & 0.54 \\
+Decay of volatility funds & 2013--2024 & 0.11 \\
+Equal-risk portfolio of all registered ideas & 2013--2024 & $-0.16$ \\
+Day--night book on US stocks & 2013--2024 & 0.76 \\
+\midrule
+Stock straddles on peer volatility gaps & to 2012 & 0.54 \\
+Index against stock straddles & to 2012 & 0.67 \\
+Timing of index volatility & to 2012 & 0.53 \\
+Treasury curve gaps & to 2012 & $-0.11$ \\
+Treasury auction pressure & to 2012 & 0.46 \\
+Takeover targets found from quiet prices & to 2012 & 0.39 \\
+Peer gaps in 21 countries & 1995--2012 & 0.86 \\
+Stock selection taught by other countries & 2002--2012 & 1.05 \\
+Peer gaps within the day & 2006--2012 & $-0.05$ \\
+Two share classes of one firm & 1999--2012 & $-0.19$ \\
+Peer gaps between funds & 2005--2012 & $-1.06$ \\
+Preferred shares of one issuer & 2006--2012 & 0.54 \\
+Preferred shares of one issuer, hedged & 2006--2012 & 0.37 \\
+Perpetual futures against spot prices of coins & 2020--2022 & 0.90 \\
+Peer gaps between coins & to 2022 & 0.17 \\
+Pressure and heat gaps between coins & 2021--2022 & 0.63 \\
+Slow modes of the coin network & 2020--2022 & 0.34 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Rows are not comparable with each other, because periods, cost assumptions and tests differ. The first row covers several versions of one family, so the table has fewer rows than the count of 29. The portfolio with 1.40 failed other conditions. For perpetual futures the figure is corrected for autocorrelation. A
+long-only portfolio built on the peer network failed because the market index did better; it is not shown because its rules were different.
+\end{table}
+
+% =====================================================================
+% Draft note. Read in the original: lps2019, gjw2025 (sections on auctions). Read in part: wang2026. Abstract or summary only: cw2026, cjz2025, lgdc2026, scm2023.
+% Cited from general knowledge or through other papers, to be read before submission: blp2014, ff2015, gp2013, jkp2023, jw2022 (through gjw2025), lo2002, nmv2016, nw1987.
+\begin{thebibliography}{99}
+\bibitem[Bailey and L\'opez de Prado(2014)]{blp2014}
+D.~H. Bailey and M.~L\'opez de Prado.
+\newblock The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting and non-normality.
+\newblock \emph{Journal of Portfolio Management}, 40(5):94--107, 2014.
+
+\bibitem[Chen and Welch(2026)]{cw2026}
+A.~Y. Chen and I.~Welch.
+\newblock What useful alphas?
+\newblock arXiv:2607.06502, 2026.
+
+\bibitem[Choi et~al.(2025)]{cjz2025}
+D.~Choi, W.~Jiang, and C.~Zhang.
+\newblock Alpha go everywhere: Machine learning and international stock returns.
+\newblock \emph{Review of Asset Pricing Studies}, 15(3--4):288--331, 2025.
+
+\bibitem[Fama and French(2015)]{ff2015}
+E.~F. Fama and K.~R. French.
+\newblock A five-factor asset pricing model.
+\newblock \emph{Journal of Financial Economics}, 116(1):1--22, 2015.
+
+\bibitem[G\^arleanu and Pedersen(2013)]{gp2013}
+N.~G\^arleanu and L.~H. Pedersen.
+\newblock Dynamic trading with predictable returns and transaction costs.
+\newblock \emph{Journal of Finance}, 68(6):2309--2340, 2013.
+
+\bibitem[Goyal et~al.(2025)]{gjw2025}
+A.~Goyal, N.~Jegadeesh, and Y.~Wu.
+\newblock Price impact in closing auctions, opening auctions, and continuous markets: A benchmark for cost of trading on anomalies.
+\newblock Manuscript on the website of the \emph{Journal of Financial and Quantitative Analysis}, December 2025.
+
+\bibitem[Jegadeesh and Wu(2022)]{jw2022}
+N.~Jegadeesh and Y.~Wu.
+\newblock Closing auctions: Nasdaq versus NYSE.
+\newblock \emph{Journal of Financial Economics}, 143:1120--1139, 2022.
+
+\bibitem[Jensen et~al.(2023)]{jkp2023}
+T.~I. Jensen, B.~Kelly, and L.~H. Pedersen.
+\newblock Is there a replication crisis in finance?
+\newblock \emph{Journal of Finance}, 78(5):2465--2518, 2023.
+
+\bibitem[Liu et~al.(2026)]{lgdc2026}
+J.~Liu, M.~Grith, X.~Dong, and M.~Cucuringu.
+\newblock A bipartite graph approach to U.S.--China cross-market return forecasting.
+\newblock arXiv:2603.10559, 2026.
+
+\bibitem[Lo(2002)]{lo2002}
+A.~W. Lo.
+\newblock The statistics of Sharpe ratios.
+\newblock \emph{Financial Analysts Journal}, 58(4):36--52, 2002.
+
+\bibitem[Lou et~al.(2019)]{lps2019}
+D.~Lou, C.~Polk, and S.~Skouras.
+\newblock A tug of war: Overnight versus intraday expected returns.
+\newblock \emph{Journal of Financial Economics}, 134(1):192--213, 2019.
+
+\bibitem[Newey and West(1987)]{nw1987}
+W.~K. Newey and K.~D. West.
+\newblock A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix.
+\newblock \emph{Econometrica}, 55(3):703--708, 1987.
+
+\bibitem[Novy-Marx and Velikov(2016)]{nmv2016}
+R.~Novy-Marx and M.~Velikov.
+\newblock A taxonomy of anomalies and their trading costs.
+\newblock \emph{Review of Financial Studies}, 29(1):104--147, 2016.
+
+\bibitem[Salek et~al.(2023)]{scm2023}
+M.~Salek, D.~Challet, and I.~Muni Toke.
+\newblock Price impact in equity auctions: zero, then linear.
+\newblock arXiv:2301.05677, 2023.
+
+\bibitem[Wang(2026)]{wang2026}
+H.~Wang.
+\newblock Decoding momentum spillover effects.
+\newblock \emph{Journal of Financial and Quantitative Analysis}, 61(5):2169--2204, 2026.
+\end{thebibliography}
+
+\end{document}
