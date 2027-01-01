@@ -1,0 +1,511 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{Does the Closing Bell Ring?\\
+\large Closing-Auction Kicks as an Overdamped Spring on a Peer Network, Tested After Price Impact}
+\author{[Authors to fill]}
+\date{Draft, 31 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The closing auction often pushes a stock's price away from the quotes that stood a moment before. We treat this push as a kick to an overdamped
+spring with an elastic limit, on a network of similar stocks, and build a strategy on it that trades only in the closing auction. Price impact that grows with
+trade size is charged from the first test on. A first version failed its test. A second version, with rules fixed before it was run on
+2013--2024, passed: for a \$50 million book the net Sharpe ratio is 1.17 from daily and 1.28 from monthly returns, with an alpha $t$-statistic of 4.08. One run on
+the held-back years 2025--2026 gave 1.68 and 1.47. The peer network and the other added terms bring 5.4\% a year over the plain reversal
+of a stock's own kick in 2013--2024 ($t$ 3.3), but their gain in 2025--2026 alone is not significant ($t$ 1.2). Four facts limit the result. The stocks of 2013--2024 had already been used by the
+first version. The strategy needs orders priced from quotes no older than about 15 seconds. At a fee of 2 basis points instead of 1, the net Sharpe ratio in 2013--2024 is 0.98. And the spring itself has weakened: in
+2013--2024, 82\% of an average kick was gone by the next close, in 2025--2026 only 27\%. The held-back profit therefore supports the trading rule more than it supports the
+physical picture. No money was traded.
+\end{abstract}
+
+\bigskip
+\noindent\textbf{Keywords:} closing auction; price pressure; reversal; networks; damped oscillator; price impact; pre-specified tests.
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+This project began with a question: when a stock's return drifts away from the returns of similar stocks, does the gap ring or fade? An oscillator would swing past
+zero and come back. Heat would flow from warm to cold until the gap is gone. Our first attempts used return gaps over four weeks and failed. Such gaps
+are mostly news, and nothing pulls news back.
+
+The closing auction offers a cleaner experiment. Index funds and others who must trade at the closing price send their orders there. These orders can push the auction price away
+from the last quotes. The push happens at a known time, its size can be measured, and much of it carries no news. We call it a \emph{kick}. The same model of a damped oscillator then makes
+testable statements: how much of the kick is left after some hours, whether the price swings past its old level, and whether a large kick behaves like a small one.
+
+\paragraph{What we did.} We measured kicks on 2004--2012 and built a forecast and a trading rule on those years. Impact was charged by trade size from the start, because an earlier
+strategy of ours had passed a strict test with flat costs and then failed on impact. We fixed the rules, tested them on 2013--2024, and ran them once more on 2025--2026.
+
+\paragraph{What we found.}
+\begin{enumerate}[nosep]
+  \item \emph{The bell does not ring.} In 2006--2024 a kick fades within a day and does not swing past zero. The spring is overdamped (Section~\ref{sec:decay}).
+  \item \emph{The strategy passes at the second attempt.} The first version failed. The second met every condition on 2013--2024 and on 2025--2026 (Section~\ref{sec:results}).
+  \item \emph{The added physics helps, but not provably in every period.} The full model beats a rule that knows only the stock's own kick by 5.4\% a year in 2013--2024 and by 6.1\% in 2025--2026. Only the first figure is statistically
+        significant (Section~\ref{sec:plain}).
+  \item \emph{The edge is thin and hard to reach.} A dollar traded earns 9.6 basis points (bps) and pays 4.0. Quotes that are 20 seconds old instead of 10 are enough to miss our bar in 2025--2026 (Section~\ref{sec:trade}).
+  \item \emph{The pull has weakened.} In 2025--2026 most of an average kick is still there at the next close. The book made money all the same, mostly from its larger kicks and from positions that it already held (Section~\ref{sec:weak}).
+\end{enumerate}
+
+\paragraph{Contributions.} That closing prices stray and come back is known, and so is the idea of trading it (Section~\ref{sec:lit}). We add three things. The first is a forecast that joins the kick, an elastic limit, a filter for late news and gaps to network
+peers in one equation. The second is a test of it after price impact, with rules fixed in advance and a held-back period. The third is a measurement of what is left of a kick over the following days in three periods, which shows that the
+effect was much weaker in 2025--2026.
+
+% =====================================================================
+\section{Related work}
+\label{sec:lit}
+
+\paragraph{Closing auctions.} \citet{bm2023} study US closing auctions. In the 2020 version of their paper, closing prices deviate from the last quote midpoint by 8.1 bps on average. Half of the
+deviation is gone shortly after the close and all of it by the next morning. \citet{hm2020} find that about two-thirds of the deviation on the NYSE and one-third on Nasdaq is reversed in the next opening
+auction. \citet{jw2022} compare the two exchanges, find that the temporary part of the impact takes three to five days to vanish, and report that strategies that exploit impact and its reversal are
+significantly profitable. This is the closest earlier work that we found. We could read only its abstract and remarks about it in other papers. These describe the signal as the imbalance of market-on-close orders, where ours is
+the price deviation itself. We do not know how its strategies treat costs.
+
+\paragraph{Reversal as pay for liquidity.} \citet{nagel2012} reads the profit of short-term reversal strategies as the pay for providing liquidity, and shows that it rises in turmoil. Our book behaves in this way: it earned most in 2020 and 2021.
+\citet{bds2025} find that returns in the last half hour reverse those of the rest of the day.
+
+\paragraph{Peers and networks.} \citet{al2010} trade the gap between a stock and factors or sector funds. \citet{ccj2023} group stocks by clustering the graph of their residual correlations and trade reversion within each group.
+\citet{wang2026} shows that the night and day returns of linked firms spill over.
+
+\paragraph{Oscillators.} \citet{sf2011} compare the reaction of markets to crashes with a damped harmonic oscillator. We use the same picture for a much smaller and more frequent shock, and for single stocks.
+
+\paragraph{Price impact.} \citet{gjw2026} estimate impact in US auctions. It grows with the square root of the order. We charge their estimates on every trade.
+
+\paragraph{What is new.} The reversal of closing prices, trading on it, and peer networks are all known. We found no earlier work that combines them in a forecast of this form and tests it after
+impact that depends on size. This statement rests on web searches and not on a systematic review. Trading firms may run similar books without publishing them.
+
+% =====================================================================
+\section{The model}
+\label{sec:model}
+
+\subsection{A kick and a spring}
+
+Let $P_{i,t}$ be the official closing price of stock $i$ on day $t$, set in the auction, and $M_{i,t}$ the midpoint of the last quotes before it. The kick is
+\begin{equation}
+k_{i,t} = \frac{P_{i,t}}{M_{i,t}} - 1 .
+\end{equation}
+
+Think of the displacement $x$ of all stocks as masses on springs. Each mass is tied to its own resting place and, through the network, to its peers:
+\begin{equation}
+m\,\ddot{x} + c\,\dot{x} + \kappa\, x + \lambda\, L\, x = k_{t}\,\delta(t) .
+\end{equation}
+Here $c$ is friction, $\kappa$ the pull back to the own resting place, $\lambda$ the pull of the peers, and $L$ the graph Laplacian, which turns $x$ into the gap between each stock and the average of its peers. With little friction the system rings. With much friction
+it creeps back without swinging past zero.
+
+We use this equation as a guide and do not fit it. It suggests which variables should matter and with which sign. What we fit is one linear regression for the next day's return. The reader can judge the forecast without accepting the physics.
+
+\subsection{Forecast}
+
+The next close-to-close return of a stock, relative to the average common stock, is forecast by
+\begin{equation}
+f_{i,t} = \beta_{1} k^{el}_{i,t} + \beta_{2} k^{pl}_{i,t} + \beta_{3} g^{aft}_{i,t} + \beta_{4} g^{mor}_{i,t} + \beta_{5} g^{on}_{i,t} + \beta_{6} g^{week}_{i,t} + \beta_{7} k_{i,t-1} .
+\end{equation}
+
+\begin{itemize}[nosep]
+  \item \emph{Elastic limit.} $k^{el}$ is the kick up to 0.3 daily standard deviations of the stock, $k^{pl}$ is the part beyond. A spring that is pulled too far does not come all the way back, so the second part may have a weaker pull.
+  \item \emph{Gaps to peers.} $g^{aft}$, $g^{mor}$ and $g^{on}$ are the returns of the afternoon, the morning and the night before, each minus the average of the 10 most correlated stocks. $g^{week}$ is the gap built up over the past five days.
+        The network is rebuilt every month from daily returns of the past 250 days.
+  \item \emph{Memory.} $k_{i,t-1}$ is yesterday's kick. If the spring rang, this term would matter.
+  \item \emph{Filter.} Orders must be ready before the auction, so the kick is measured against the quotes of 15:59:50. It then also contains ten seconds of news. Each kick is multiplied by $v/(v+n)$, where $v$ is the mean square of the stock's own past 60 kicks and
+        $n$ the usual variance of a ten-second move. This is a Wiener filter.
+\end{itemize}
+
+The coefficients come from one pooled regression over all common stocks, weighted by the inverse of each stock's variance. It is refitted every January on all earlier days since 2004. Table~\ref{tab:coef} shows them. The own kick has by far the largest coefficient, and it pulls back. The part beyond
+the elastic limit pulls less. The afternoon gap has a small coefficient, but afternoon gaps are much larger than kicks, so the term still counts. Yesterday's kick has almost no effect.
+
+\begin{table}[ht]
+\centering
+\caption{Coefficients of the forecast, as fitted each January on all earlier days}
+\label{tab:coef}
+\begin{tabular}{lrrr}
+\toprule
+ & 2013 & 2024 & 2026 \\
+\midrule
+Kick, elastic part & $-0.710$ & $-0.715$ & $-0.696$ \\
+Kick, part beyond the limit & $-0.518$ & $-0.538$ & $-0.549$ \\
+Gap to peers, afternoon & $-0.032$ & $-0.027$ & $-0.026$ \\
+Gap to peers, morning & $-0.008$ & $-0.005$ & $-0.005$ \\
+Gap to peers, night & 0.001 & 0.003 & 0.003 \\
+Gap to peers, one week & $-0.009$ & $-0.008$ & $-0.007$ \\
+Yesterday's kick & 0.030 & 0.017 & 0.017 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize A coefficient of $-1$ on the kick would mean that it is gone by the next close. The samples overlap, because each adds years to the one before. The coefficients therefore move slowly and hide the change of recent years (Section~\ref{sec:weak}).
+\end{table}
+
+\subsection{Trading rule}
+
+The book trades once a day, in the closing auction only. At 15:59:50 a ladder of limit orders goes in for each stock. The position $q$ maximizes
+\begin{equation}
+f\,q - C(q - h) - \frac{1}{2}\, C(q) - \frac{\gamma}{2}\, T_{t}\, \sigma^{2} q^{2} ,
+\end{equation}
+where $h$ is the position before the auction, $C$ the cost of a trade including impact, and $\sigma$ the volatility of the stock. Half of the cost of leaving is counted at entry. The risk term is measured on the book's capital. The factor $T$ is the \emph{temperature} of the auction: the mean square kick of the past five days
+over its usual level, never below 1. In hot auctions the book takes smaller positions.
+
+Orders only lean against the kick. The book buys below the 15:59:50 midpoint and sells above it. A trade is at most 1\% of a stock's average daily volume and 10\% of the usual size of its closing auction. A position is at most 3\% of capital. After the auction the market exposure is hedged with the fund SPY.
+
+\subsection{Costs}
+
+Each trade pays 1 bp, a quarter of a cent per share, and impact in percent of
+\begin{equation}
+(a + b\,\sigma_{year}) \sqrt{\frac{\mathrm{trade}}{\mathrm{daily\ volume}}} ,
+\end{equation}
+with $a$ and $b$ from \citet{gjw2026} for large and small stocks on the NYSE and Nasdaq. Long and short positions pay 0.5\% a year, and the hedge pays half a bp per dollar. The fees come to 0.72 cents per share on average in 2013--2024. That is several times the exchanges' own charges for closing
+orders, which we found listed at 0.10 to 0.12 cents; broker fees come on top.
+
+% =====================================================================
+\section{Data}
+\label{sec:data}
+
+Quotes and auction prints are from the TAQ files at WRDS. Daily prices are from CRSP until 2025 and from Compustat for 2026. The quotes of 15:59:50 were taken from the raw quote files for 2,994 trading days in 2013--2024 and for 494 of the 495 in 2025--2026. Half days are not traded.
+
+There are two groups. \emph{Stocks} are US common stocks. \emph{Others} are all other securities with a closing auction: exchange-traded funds, depositary shares, companies incorporated abroad and property trusts. A security must cost at least \$5, trade at least \$25 million a day on average and have a quoted spread
+of at most 50 bps. About 775 stocks and 374 others qualify on an average day of 2013, and 1,413 and 1,085 in 2026. Nothing is fitted on the others. They are traded with the coefficients of the stocks.
+
+% =====================================================================
+\section{How a kick fades}
+\label{sec:decay}
+
+For each day we regress the later price, relative to the auction price, on the kick across common stocks. One plus the slope is the share of the kick that is left. Table~\ref{tab:ring} and Figure~\ref{fig:ring} give the averages over days. This section was written after all tests. It describes the data and
+changed no rule.
+
+\begin{table}[ht]
+\centering
+\caption{Share of a kick that is left, \% (standard error)}
+\label{tab:ring}
+\begin{tabular}{lrrr}
+\toprule
+ & 2006--2012 & 2013--2024 & 2025--2026 \\
+\midrule
+Next open, quotes & 67 (2) & 60 (3) & 48 (7) \\
+Next day 13:00, quotes & 8 (3) & 5 (4) & 48 (9) \\
+Next day 16:00, quotes & 3 (3) & 11 (4) & 60 (10) \\
+Next close & 7 (3) & 18 (4) & 73 (10) \\
+Second close & 6 (5) & 14 (6) & 80 (14) \\
+Fifth close & 0 (7) & 4 (8) & 90 (19) \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Common stocks, kick measured against the last quotes before 16:00, weights equal to the inverse of the variance.
+\end{table}
+
+\paragraph{No ringing.} In 2006--2012 and 2013--2024 about a third of the kick is gone by the next open and nearly all of it by 13:00. At no horizon is the average share left below zero. In single years the estimate at the next close falls below zero, in 2016 by two standard errors, but this does not repeat. The price creeps back and stops. In the language of the model, friction wins.
+
+\paragraph{No clear elastic limit.} Large kicks come back less than in proportion in the regression of Table~\ref{tab:coef}, as an elastic limit suggests. But large kicks are rare, and this evidence alone cannot separate a limit from a few kicks that carried news.
+
+\paragraph{A different picture in 2025--2026.} Half of the kick was gone by the next open, but then the return stopped, and at the next close 73\% was left. The difference from 2013--2024 is about five standard errors. We come back to it in Section~\ref{sec:weak}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_ring.pdf}
+\caption{What is left of a kick. Left: after the auction, by period. Right: at the next close, by year. Bars show two standard errors on each side.}
+\label{fig:ring}
+\end{figure}
+
+% =====================================================================
+\section{Protocol}
+\label{sec:protocol}
+
+This is the thirty-first idea in one search. The thirty before it are listed in our companion draft on day and night returns; none of them passed its conditions after realistic costs.
+
+\paragraph{Version 1.} It had no temperature and no one-week gap, and it traded common stocks only. Its rules were fixed before any auction price after 2012 was downloaded. It failed on 2013--2024: the net Sharpe ratio was 1.22 from daily returns but 0.79 from monthly returns and 0.74 after the
+correction of \citet{lo2002}. Every year made money. But risk grew in the crisis of March 2020, and that single very good month lowered the monthly ratio.
+
+\paragraph{Version 2.} We made three changes, all chosen on 2004--2012: the temperature, the one-week gap, and the second group of securities. \emph{The first change was chosen after we had seen why version 1 failed.} The common stocks of 2013--2024 are therefore a second look. Two parts were first looks: the second group, whose auction
+prices after 2012 had not been downloaded, and the years 2025--2026.
+
+\paragraph{Conditions.} For 2013--2024, all required, for a book of \$50 million:
+\begin{itemize}[nosep]
+  \item net Sharpe ratio of at least 1, as the lowest of three: from daily returns, from monthly returns, and corrected for autocorrelation;
+  \item $t$-statistic of alpha of at least 2 against the five factors of \citet{ff2015}, momentum and short-term reversal, with \citet{nw1987} errors;
+  \item positive return to the end of 2018 and after it;
+  \item positive net Sharpe ratio at doubled costs;
+  \item a higher net Sharpe ratio than the rule that knows only the own kick;
+  \item Deflated Sharpe Ratio \citep{blp2014} of at least 0.95, counting 120 strategies;
+  \item for the second group alone: net Sharpe ratio of at least 0.5 and alpha $t$ of at least 2.
+\end{itemize}
+These had to be met twice: in a screen with ten seconds of random news in place of the real 15:59:50 quotes, and in the test with the real quotes. After a pass, 2025--2026 would be run once. It needed a positive return and a net Sharpe ratio of at least 0.5. Each run was protected by a lock file, and the code was hashed. The rules are internal
+documents. They were not filed with a public registry, and nobody outside can confirm their dates.
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{The test and the held-back years}
+
+Table~\ref{tab:main} gives the outcome. The screen passed as well, with net Sharpe ratios of 1.23, 1.28 and 1.25. Every condition is met in both periods.
+
+\begin{table}[ht]
+\centering
+\caption{Outcome for a book of \$50 million, after all costs}
+\label{tab:main}
+\begin{tabular}{lrrr}
+\toprule
+ & Needed & 2013--2024 & 2025--2026 \\
+\midrule
+Net Sharpe, daily returns & 1 & 1.17 & 1.68 \\
+Net Sharpe, monthly returns & 1 & 1.28 & 1.47 \\
+Net Sharpe, corrected for autocorrelation & 1 & 1.48 & 2.20 \\
+Alpha, \% a year & & 7.4 & 15.4 \\
+Alpha, $t$-statistic & 2 & 4.08 & 2.58 \\
+Net return, \% a year & & 8.3 & 13.7 \\
+Net return, first part, \% a year & $>0$ & 8.8 & 7.8 \\
+Net return, second part, \% a year & $>0$ & 7.8 & 19.4 \\
+Doubled costs: lowest net Sharpe & $>0$ & 0.34 & 0.50 \\
+Own kick only: lowest net Sharpe & below & 0.83 & 1.22 \\
+Deflated Sharpe Ratio & 0.95 & 0.965 & 0.312 \\
+Second group alone: net Sharpe, daily & 0.5 & 1.19 & 1.78 \\
+Second group alone: alpha $t$ & 2 & 4.01 & 2.69 \\
+\midrule
+Volatility, \% a year & & 7.0 & 8.1 \\
+Largest loss from a peak, \% & & $-19.1$ & $-8.1$ \\
+Traded per day, multiple of capital & & 0.59 & 0.91 \\
+Gross positions, multiple of capital & & 1.3 & 2.1 \\
+Earned per dollar traded, bps & & 9.6 & 9.9 \\
+Paid per dollar traded, bps & & 4.0 & 4.0 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize The column ``Needed'' applies to 2013--2024. The held-back years needed a positive return and a net Sharpe ratio of 0.5; their other figures are for information. Two years are too short for the Deflated Sharpe Ratio. The factor returns end on 30 October 2026.
+\end{table}
+
+The stocks that had been used before, taken alone, reach 0.96 from daily and 1.04 from monthly returns in 2013--2024, so the daily figure is below 1. The pass needs both groups. The Deflated Sharpe Ratio stays at 0.95 or more up to a count of 197 strategies.
+
+Figure~\ref{fig:growth} shows the path. The largest loss, 19.1\%, came between 27 January and 18 March 2020. Results by year are in Figure~\ref{fig:timing}. The strategy earned 20.5\% in 2021, 1.7\% in 2023 and $-1.0$\% in 2024. It is uneven: 2020 and 2021 alone brought 34\% of the profit of the twelve test years.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_growth.pdf}
+\caption{Cumulative net return of the \$50 million book. Returns are summed, not compounded.}
+\label{fig:growth}
+\end{figure}
+
+\subsection{What the added terms bring}
+\label{sec:plain}
+
+The plain rule uses the two parts of the own kick and nothing else. Filter, temperature, trading rule and costs are the same. The comparison therefore measures the gaps to peers and yesterday's kick, taken together. A regression of the full book's return on the plain book's return leaves 5.4\% a year in 2013--2024 ($t$ 3.3), 6.1\% in 2025--2026 ($t$ 1.2) and 5.5\% over
+all years ($t$ 3.5). The Sharpe ratios are closer together than this suggests: 1.17 against 0.99 from daily returns in 2013--2024 and 1.68 against 1.60 in 2025--2026.
+
+We did not test on 2013--2024 how much of this comes from the network. In the design years, random peers were hardly better than no network: net Sharpe ratios of 1.3 to 1.4 against 1.3. Real peers gave 1.7 to 2.1.
+
+\subsection{Attempts to break it}
+
+Table~\ref{tab:attack} changes one thing at a time. Nothing was re-tuned afterwards.
+
+\begin{table}[ht]
+\centering
+\caption{Net Sharpe ratio under changes, daily / monthly}
+\label{tab:attack}
+\begin{tabular}{lrr}
+\toprule
+ & 2013--2024 & 2025--2026 \\
+\midrule
+As tested & 1.17 / 1.28 & 1.68 / 1.47 \\
+Forecasts shuffled between stocks & $-3.47$ / $-3.15$ & $-4.73$ / $-5.69$ \\
+Forecasts one day late & $-0.15$ / $-0.20$ & 0.10 / 0.09 \\
+Signs turned & $-2.82$ / $-2.78$ & $-4.15$ / $-3.26$ \\
+Fee of 2 bps instead of 1 & 0.98 / 1.15 & 1.48 / 1.32 \\
+Fee of 4 bps & 0.87 / 1.07 & 1.17 / 1.11 \\
+Only the 200 most traded securities & 1.16 / 1.42 & 1.70 / 1.60 \\
+No month ends, no expiry days & 0.84 / 1.11 & 1.51 / 1.31 \\
+Borrowing at 2\% a year instead of 0.5\% & 1.03 / 1.13 & 1.49 / 1.30 \\
+Borrowing at 5\% a year & 0.75 / 0.82 & 1.10 / 0.96 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize The fee is the first part of the cost only; the cents per share and the impact are charged in every row. Shuffled and turned forecasts lose so much because the book keeps trading and paying.
+\end{table}
+
+The first three changes show that the profit depends on the right forecast for the right stock on the right day. The next rows show how thin the margin is. Profit is also concentrated in time. Without the 20 best days the daily ratio is 0.68 in 2013--2024 and $-0.04$ in 2025--2026. (Without the 20 best and the 20 worst days it is 1.70 and 2.05.)
+
+\paragraph{Size.} With \$10 million the daily net Sharpe ratio is 1.50 in 2013--2024 and 2.07 in 2025--2026. With \$250 million it is 1.02 and 1.50.
+
+\subsection{Checks of the calculation}
+
+A second program recomputed the profit from the list of positions and the raw files. Its net Sharpe ratio is 1.185 against 1.175 in 2013--2024 and 1.675 against 1.682 in 2025--2026, and the daily returns have correlations of 0.998 and 1.000. It did not rebuild the forecasts. Valued with raw auction prints instead of the
+daily return files, the book earns 1.19 / 1.28 and 1.68 / 1.47.
+
+The check found one error in the engine. Nine securities that moved their seat abroad stay in the book at zero return, about 0.1\% of it on average. Closing them changes the ratio by 0.001. We left the frozen code as it was. Also, on 24 February 2026 the quote file is missing at the source. The engine then treats every stock as gone and sells part of the book. That
+is included in the result.
+
+% =====================================================================
+\section{What it takes to trade}
+\label{sec:trade}
+
+\paragraph{Fresh quotes.} Figure~\ref{fig:timing} prices the orders from real quotes of earlier moments in 2025--2026. With quotes of 15:59:45 the net Sharpe ratio is 1.53 from daily and 1.31 from monthly returns. With those of 15:59:40 it is 0.91 and 0.83, and with those of 15:59:00 it is 0.49 and 0.44. The NYSE accepts the
+latest type of closing order, the D order, until 15:59:50. That leaves about five seconds to compute and send. The step between 15:59:40 and 15:59:45 is sharper than we can explain, so part of it may be chance. We did not measure real earlier quotes for 2013--2024.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_timing.pdf}
+\caption{Left: net return by year, daily returns summed. Right: net Sharpe ratio when the orders are priced from older quotes. The dashed line is the level that the test on 2013--2024 required.}
+\label{fig:timing}
+\end{figure}
+
+\paragraph{Orders that trade only in the auction.} A plain limit order can be hit before the auction. On 59 sampled days of 2013--2024 this would have happened to 56\% of the dollars, at a cost of 2.6 bps per dollar traded, of which extra fills give back 1.3. The net edge of the book is 5.6 bps. NYSE D orders go through a floor broker. About 73\% of the dollars trade on the NYSE and 15\% on Nasdaq.
+
+\paragraph{A hedge after the fact.} The hedge can be sized only when the fills are known. With SPY bought at the ask and sold at the bid five minutes after the close, the ratio is 1.15 in 2013--2024 and 1.69 in 2025--2026. Hedging only the positions held before the auction gives 0.75 in 2013--2024.
+
+\paragraph{Both at once.} With the late hedge and 25 bps more on every exit that has no usable auction print, 1.03 and 1.47 are left.
+
+\paragraph{Leverage.} Long and short positions together peaked at 6.2 times capital on 28 February 2020, shortly before the worst of the loss. About half of the book is short. Stocks that are hard to borrow are not charged more in the test, and some could not have been shorted at all.
+
+% =====================================================================
+\section{The spring has weakened}
+\label{sec:weak}
+
+If 73\% of a kick was still there at the next close in 2025--2026, why did the book make money? The regression of Section~\ref{sec:decay} and the book look at different things. The regression averages over all stocks and all kicks. The book trades only when the expected gain is larger than the cost, and its weight is in dollars. Table~\ref{tab:split} splits its profit, measured against the average common stock of the day and before the hedge.
+
+\begin{table}[ht]
+\centering
+\caption{Where the profit came from}
+\label{tab:split}
+\begin{tabular}{lrr}
+\toprule
+ & 2013--2024 & 2025--2026 \\
+\midrule
+Gain of the day's trades, \$ million & 57.8 & 11.7 \\
+Gain of positions held before, \$ million & 29.2 & 6.5 \\
+\midrule
+\multicolumn{3}{l}{\emph{Gain of the day's trades per dollar traded, bps, by size of the kick}} \\
+Kick up to 6 bps & 3.0 & 1.9 \\
+6 to 15 bps & 6.9 & 3.8 \\
+15 to 25 bps & 10.5 & 3.9 \\
+More than 25 bps & 18.6 & 40.4 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Before costs and before the hedge. Computed after all tests.
+\end{table}
+
+In 2025--2026 kicks below 25 bps earned between a third and two-thirds of what they had earned before, which is no more than the average cost of 4.0 bps per dollar. Kicks above 25 bps were 6\% of the dollars traded and brought 47\% of the gain of the day's trades. The book's good result thus rests on few large kicks and on positions carried from earlier days. This fits the finding that 20 days make the difference between a good result and none.
+
+We draw three conclusions. First, the held-back pass is a pass for the trading rule. It is not evidence that the average kick still springs back. Second, the coefficients in use are out of date. They are fitted on all years since 2004 and still expect about 70\% of a small kick to return. Third, the change did not come all at once. The pull was also weak in 2017 and 2022
+(Figure~\ref{fig:ring}), and strong again in 2023. With two years of data we cannot say whether the effect is fading for good. More competition among those who provide liquidity at the close would be one explanation. We have not tested it.
+
+% =====================================================================
+\section{Limitations}
+\label{sec:limits}
+
+\begin{itemize}[nosep]
+  \item \emph{Second look.} Version 2 was changed after version 1 had failed on the same stocks and years.
+  \item \emph{Used-up data.} All data to the end of 2026 have been used. We set the rule that there will be no third version on them. New evidence must come from trading in real time.
+  \item \emph{Mostly the kick itself.} If positions are valued from quote midpoint to quote midpoint, so that the gain from the kick is left out, the daily net Sharpe ratio is 0.33 and 0.57. The strategy needs fills at the auction price.
+  \item \emph{Own effect on the price.} Impact is charged by a formula estimated on other traders' orders. Limit orders that lean against an imbalance may pay less. Orders that reveal a signal may pay more.
+  \item \emph{Order time.} The rule assumes that the last quotes are read and thousands of orders sent within seconds. The test does not model delays or rejected orders.
+  \item \emph{Exchange rules.} Order types and deadlines changed over the years. We assume the present ones throughout.
+  \item \emph{Physics as a guide.} The oscillator equation suggested the terms of the forecast. We did not estimate its constants, and other stories, such as pay for providing liquidity, predict the same signs.
+  \item \emph{Independence.} Rules, code and checks come from one team working with an AI coding assistant, and nobody outside has verified them.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+The closing bell does not ring. For most of two decades a push in the closing auction crept back within a day, like a spring in thick oil. A strategy that leans against the push, with help from a network of similar stocks, earned a net Sharpe ratio above 1 after price impact in twelve test years and in two held-back years. That is our
+strongest result in a search of thirty-one ideas, and it is still fragile. It took two versions, it needs quotes that are seconds old, and a slightly higher fee brings it below our bar. In the last two years the average kick hardly came back, and much of the profit came from a few large ones. The next step is not another backtest. It is to run the rule on paper in real time and watch whether the
+spring recovers.
+
+\section*{Data and code availability}
+
+Prices and quotes are licensed from CRSP, Compustat and TAQ through WRDS and cannot be shared. The rules, the outcome of every run and the code are kept in the project repository, under \texttt{reports\_kick/}, \texttt{scripts/kick/} and \texttt{src/netspec/edge/}. The figures and the numbers in this draft are produced and checked by scripts in \texttt{paper4/}.
+
+\section*{Use of AI tools}
+
+The code, the analysis and the text of this draft were produced with an AI coding assistant (Claude) under the direction of the authors. The authors are responsible for the content.
+
+% =====================================================================
+% Draft note. Read in part: bm2023 (2020 working paper), hm2020 (2020 working paper), gjw2026, wang2026. Abstract or summary only: jw2022, bds2025, ccj2023, al2010, nagel2012, sf2011.
+% Cited from general knowledge, to be read before submission: blp2014, ff2015, lo2002, nw1987.
+\begin{thebibliography}{99}
+\bibitem[Avellaneda and Lee(2010)]{al2010}
+M.~Avellaneda and J.-H. Lee.
+\newblock Statistical arbitrage in the US equities market.
+\newblock \emph{Quantitative Finance}, 10(7):761--782, 2010.
+
+\bibitem[Bailey and L\'opez de Prado(2014)]{blp2014}
+D.~H. Bailey and M.~L\'opez de Prado.
+\newblock The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting and non-normality.
+\newblock \emph{Journal of Portfolio Management}, 40(5):94--107, 2014.
+
+\bibitem[Baltussen et~al.(2025)]{bds2025}
+G.~Baltussen, Z.~Da, and A.~Soebhag.
+\newblock End-of-day reversal.
+\newblock Working paper, 2025.
+
+\bibitem[Bogousslavsky and Muravyev(2023)]{bm2023}
+V.~Bogousslavsky and D.~Muravyev.
+\newblock Who trades at the close? Implications for price discovery and liquidity.
+\newblock \emph{Journal of Financial Markets}, 66:100852, 2023.
+
+\bibitem[Cartea et~al.(2023)]{ccj2023}
+\'A.~Cartea, M.~Cucuringu, and Q.~Jin.
+\newblock Correlation matrix clustering for statistical arbitrage portfolios.
+\newblock In \emph{Proceedings of the 4th ACM International Conference on AI in Finance}, 2023.
+
+\bibitem[Fama and French(2015)]{ff2015}
+E.~F. Fama and K.~R. French.
+\newblock A five-factor asset pricing model.
+\newblock \emph{Journal of Financial Economics}, 116(1):1--22, 2015.
+
+\bibitem[Goyal et~al.(2026)]{gjw2026}
+A.~Goyal, N.~Jegadeesh, and Y.~Wu.
+\newblock Price impact in closing auctions, opening auctions, and continuous markets: A benchmark for cost of trading on anomalies.
+\newblock \emph{Journal of Financial and Quantitative Analysis}, published online, March 2026.
+
+\bibitem[Hu and Murphy(2020)]{hm2020}
+E.~Hu and D.~Murphy.
+\newblock Vestigial tails? Floor brokers at the close in modern electronic markets.
+\newblock Working paper, October 2020. Later version in \emph{Management Science}, 72(5), 2026.
+
+\bibitem[Jegadeesh and Wu(2022)]{jw2022}
+N.~Jegadeesh and Y.~Wu.
+\newblock Closing auctions: Nasdaq versus NYSE.
+\newblock \emph{Journal of Financial Economics}, 143(3):1120--1139, 2022.
+
+\bibitem[Lo(2002)]{lo2002}
+A.~W. Lo.
+\newblock The statistics of Sharpe ratios.
+\newblock \emph{Financial Analysts Journal}, 58(4):36--52, 2002.
+
+\bibitem[Nagel(2012)]{nagel2012}
+S.~Nagel.
+\newblock Evaporating liquidity.
+\newblock \emph{Review of Financial Studies}, 25(7):2005--2039, 2012.
+
+\bibitem[Newey and West(1987)]{nw1987}
+W.~K. Newey and K.~D. West.
+\newblock A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix.
+\newblock \emph{Econometrica}, 55(3):703--708, 1987.
+
+\bibitem[Sandoval and Franca(2011)]{sf2011}
+L.~Sandoval Junior and I.~De Paula Franca.
+\newblock Shocks in financial markets, price expectation, and damped harmonic oscillators.
+\newblock arXiv:1103.1992, 2011.
+
+\bibitem[Wang(2026)]{wang2026}
+H.~Wang.
+\newblock Decoding momentum spillover effects.
+\newblock \emph{Journal of Financial and Quantitative Analysis}, 61(5):2169--2204, 2026.
+\end{thebibliography}
+
+\end{document}

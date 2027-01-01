@@ -1,0 +1,7 @@
+hedge at SPY's closing price, as tested: net Sharpe 1.17 daily, 1.28 monthly, 8.27% a year
+hedge bought at SPY's ask and sold at its bid at 16:00:00 (quotes on 99.1% of days; price against us 0.40 bp per $ of SPY): net Sharpe 1.14 daily, 1.26 monthly, 8.05% a year
+hedge bought at SPY's ask and sold at its bid at 16:00:10 (quotes on 99.1% of days; price against us -0.22 bp per $ of SPY): net Sharpe 1.21 daily, 1.32 monthly, 8.40% a year
+hedge bought at SPY's ask and sold at its bid at 16:01:00 (quotes on 99.1% of days; price against us 0.11 bp per $ of SPY): net Sharpe 1.19 daily, 1.31 monthly, 8.21% a year
+hedge bought at SPY's ask and sold at its bid at 16:05:00 (quotes on 99.1% of days; price against us 0.38 bp per $ of SPY): net Sharpe 1.15 daily, 1.26 monthly, 8.06% a year
+  the same, and 25 bp more on every exit without a usable auction print: net Sharpe 1.03 daily, 1.14 monthly, 7.23% a year
+hedge bought at SPY's ask and sold at its bid at 16:10:00 (quotes on 99.1% of days; price against us 0.62 bp per $ of SPY): net Sharpe 1.09 daily, 1.24 monthly, 7.93% a year

@@ -1,0 +1,22 @@
+stocks days with 15:59:50 quotes 494 of 495
+others days with 15:59:50 quotes 494 of 495
+                                                           net  month    ret   edge  paid    to   lev
+as tested                                                 1.68   1.47  13.69   9.90  3.95  0.91  2.07
+fee 2 bp                                                  1.48   1.32   8.74  12.32  5.24  0.49  1.23
+fee 3 bp                                                  1.29   1.18   5.90  14.86  6.54  0.28  0.77
+fee 4 bp                                                  1.17   1.11   4.45  18.06  7.82  0.17  0.51
+trades half as large                                      1.73   1.56  13.65   9.97  3.84  0.88  2.01
+free to trade with the kick                               1.72   1.39  13.64   9.02  3.77  1.03  1.94
+no hedge cost, no financing                               1.84   1.60  15.47   9.66  3.37  0.98  2.18
+forecasts shuffled between stocks                        -4.73  -5.69 -28.93  -0.52  3.53  2.84  3.82
+forecasts one day late                                    0.10   0.09   0.70   4.00  3.73  1.00  1.88
+signs turned                                             -4.15  -3.26 -33.21  -9.02  3.77  1.03  1.94
+Nasdaq and Arca: only prints at or beyond the last quote  1.94   1.64  15.15  10.90  3.96  0.87  2.05
+200 most traded                                           1.70   1.60   6.16  11.56  3.00  0.29  0.59
+all but the 200                                           1.20   1.15   7.09   8.82  4.38  0.63  1.46
+price above $20                                           1.52   1.27  11.32   9.14  3.66  0.82  1.86
+no month ends, no expiry days                             1.51   1.31  10.24   8.51  3.83  0.87  1.65
+by year: bps earned and paid per dollar traded {2025: [7.27, 3.95, 7.7], 2026: [12.62, 3.96, 19.4]}
+net Sharpe without the 20 best days -0.04 | without the 20 best and 20 worst 2.05 | without 2020 1.68
+securities 3761 | share with a profit 0.59 | profit from the 20 best, as a share of the total 0.28
+profit from longs and shorts, before the hedge, $M {-1.0: 6.8, 0.0: -0.7, 1.0: 22.1}
