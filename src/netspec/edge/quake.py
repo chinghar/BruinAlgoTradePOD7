@@ -33,13 +33,13 @@ def sql(d, f):
  from optionm.opprcd{d.year} where date = '{d.date()}' and exdate in ({ex}) and abs(delta) between 0.3 and 0.7 and best_bid > 0 and best_offer > best_bid and ss_flag = '0'"""
 
 
-def pull(y0, y1, workers=5):
-    """Near-the-money quotes of the front monthly expiry, one file a day (WRDS OptionMetrics)."""
+def pull(y0, y1, workers=5, far=False):
+    """Near-the-money quotes of one monthly expiry, the front one or the one after it, one file a day (WRDS OptionMetrics)."""
     from podseven.data import connect
-    OPT.mkdir(parents=True, exist_ok=True); loc = threading.local(); J = plan(y0, y1, pd.DatetimeIndex(sorted(crsp(y0, y1, ["date"]).date.unique())))
+    out = FAR if far else OPT; out.mkdir(parents=True, exist_ok=True); loc = threading.local(); J = (plan_far if far else plan)(y0, y1, pd.DatetimeIndex(sorted(crsp(y0, y1, ["date"]).date.unique())))
 
     def one(a):
-        d, f = a; p = OPT / f"{d:%Y%m%d}.parquet"
+        d, f = a; p = out / f"{d:%Y%m%d}.parquet"
         if p.exists():
             return 0
         for k in range(6):
@@ -80,11 +80,11 @@ def roll(x, n, k):
     return pd.DataFrame(x).rolling(n, min_periods=k).mean().to_numpy("float32")
 
 
-def states(D, names, M):
+def states(D, names, M, E=None):
     """Day by stock arrays, each known at that day's close. h: log yearly heat from mean absolute moves, report days left out; s: the same from squares, all days; shock: memory of
     moves beyond three daily sd, fading with a ten-day time constant; last: days since a four-sd day; quake: usual size of an earnings move in units of daily heat; next: calendar days to the
     next report, expected one year after last year's."""
-    rc = np.clip(M["r"], -.5, .5); e = rc - M["m"][:, None]; E = reports(D, names); Q = np.zeros(rc.shape, bool); Q[E.i, E.j] = True; Q[1:] |= Q[:-1].copy(); A = np.where(Q, np.nan, np.abs(rc)) * U * 252 ** .5; X = {}
+    rc = np.clip(M["r"], -.5, .5); e = rc - M["m"][:, None]; E = reports(D, names) if E is None else E; Q = np.zeros(rc.shape, bool); Q[E.i, E.j] = True; Q[1:] |= Q[:-1].copy(); A = np.where(Q, np.nan, np.abs(rc)) * U * 252 ** .5; X = {}
     for n, k in ((21, 10), (63, 30), (252, 150)):
         X[f"h{n}"] = np.log(np.maximum(roll(A, n, k), .01))
     for n, k in ((21, 15), (63, 40), (252, 180)):
@@ -130,10 +130,10 @@ def hedged(S, D, K, iv, left, band):
     h[-1] = 0; return np.abs(S[-1] - K) - (h[:-1] * (S[1:] - S[:-1] + D[1:])).sum(0), (np.abs(np.diff(np.vstack([np.zeros(len(K)), h]), axis=0)) * S).sum(0)
 
 
-def panel(y0, y1, first, last=None):
-    """Every straddle on every entry day. Features are those of the close before the entry day; the entry is at the day's closing quotes."""
-    D, names, M = moves(y0, y1); X = states(D, names, M); X |= neighbours(D, names, X); lk, rows, prev = pd.read_parquet(RAW / "vol/link.parquet"), [], None
-    for f in sorted(OPT.glob("*.parquet")):
+def panel(y0, y1, first, last=None, raw=None, source=None, band=BAND):
+    """Every straddle on every entry day. Features are those of the close before the entry day; the entry is at the day's closing quotes. raw: folder of quotes; source: `moves` or `moves_others`."""
+    D, names, M = (source or moves)(y0, y1); X = states(D, names, M); X |= neighbours(D, names, X); lk, rows, prev = pd.read_parquet(RAW / "vol/link.parquet"), [], None
+    for f in sorted((raw or OPT).glob("*.parquet")):
         d = pd.Timestamp(f.stem)
         if not pd.Timestamp(first) <= d <= min(D[-1], pd.Timestamp(last or D[-1])):
             continue
@@ -147,7 +147,7 @@ def panel(y0, y1, first, last=None):
         if len(m) < 50:
             continue
         rx, rt = M["rx"][t:end + 1][:, j].astype(float), np.nan_to_num(M["r"][t:end + 1][:, j]).astype(float); rx[0] = rt[0] = 0; S = m.S.to_numpy() * np.cumprod(1 + rx, 0); Dv = np.zeros(S.shape); Dv[1:] = S[:-1] * (rt - rx)[1:]; left = np.asarray((D[end] - D[t:end + 1]).days); mid = m.mid.to_numpy()
-        pay, traded = hedged(S, Dv, m.k.to_numpy(), m.iv.to_numpy(), left, BAND); nx = X["next"][t - 1, j] - (D[t] - D[t - 1]).days; quake = X["quake"][t - 1, j]; w = np.nan_to_num(np.clip(M["r"][t + 1:end + 1][:, j], -.5, .5))
+        pay, traded = hedged(S, Dv, m.k.to_numpy(), m.iv.to_numpy(), left, band); nx = X["next"][t - 1, j] - (D[t] - D[t - 1]).days; quake = X["quake"][t - 1, j]; w = np.nan_to_num(np.clip(M["r"][t + 1:end + 1][:, j], -.5, .5))
         rows.append(pd.DataFrame({c: X[c][t - 1, j] for c in ("h21", "h63", "h252", "p_h21", "p_h63", "s21", "s63", "s252", "shock", "last", "month", "year")} | dict(t=int(f.stem), date=d, fri=fri, permno=names[j], n=end - t, y=pay / mid - 1, hs=m.hs.to_numpy(), traded=traded / mid, lev=m.S.to_numpy() / mid, mid=mid, iv=np.log(m.seen.to_numpy()), volume=m.volume.to_numpy(), oi=m.oi.to_numpy(), next=np.minimum(nx, 120), due=(nx > 0) & (nx <= left[0]), quake=np.where(np.isfinite(quake), quake, np.nanmedian(quake)), rv=.5 * np.log(np.maximum((w ** 2).mean(0) * 252, 1e-4)))))
     Z = pd.concat(rows, ignore_index=True)
     for c, other in (("h21", "h63"), ("p_h21", "h21"), ("p_h63", "h63"), ("s21", "h21"), ("s63", "h63"), ("s252", "h252")):
@@ -211,3 +211,36 @@ def book(Z, f, tx, half=.5, bp=5., cap=CAP, edge=1.):
 def average(Z):
     """Mean return of all straddles, by cycle: the market price of volatility."""
     return Z.groupby(["fri", "t"]).y.mean().groupby("fri").mean()
+
+
+# ---------------------------------------------------------------- version 2: second-month straddles, money follows opportunity (reports_quake/PREREG2.md)
+FAR, BAND2, CAUTION, FULL = RAW / "quake_far", .4, .8, 3.5     # raw quotes of the second monthly expiry, delta band, factor on the forecast, capital behind one dollar of premium a side
+
+
+def plan_far(y0, y1, days):
+    """(day, friday after next): every trading day of a cycle with the monthly expiry that follows the next one."""
+    F, o = fridays(y0 - 1, y1 + 1), []
+    for a, b, c in zip(F[:-2], F[1:-1], F[2:]):
+        o += [(days[k], c) for k in range(days.searchsorted(a, side="right"), days.searchsorted(b, side="right")) if y0 <= days[k].year <= y1]
+    return o
+
+
+def moves_others(y0, y1):
+    """As `moves`, for every other US security with options: funds, foreign shares, property trusts."""
+    d = pd.concat([pd.read_parquet(RAW / "kick" / f"crsp_others_{y}.parquet", columns=["permno", "date", "prc", "ret"]) for y in range(y0, y1 + 1)]).drop_duplicates(["permno", "date"]); m = crsp(y0, y1, ["date", "ret", "shrcd"]); m = m[m.shrcd.isin([10, 11])].groupby("date").ret.median(); d = d[d.permno.isin(pd.read_parquet(RAW / "vol/link.parquet").permno)]
+    R, px = (d.pivot(index="date", columns="permno", values=c).reindex(m.index) for c in ("ret", "prc")); px = px.abs(); g = px / px.shift(1) - 1; g = g.where((np.log1p(R) - np.log1p(g)).abs() < .1, R); return R.index, R.columns.to_numpy(), dict(px=px.to_numpy("float32"), r=R.to_numpy("float32"), rx=np.nan_to_num(g.to_numpy("float32")), m=m.to_numpy("float32"))
+
+
+def walk_from(Z, years, teacher, rival=None):
+    """Forecasts for every row, constants from past cycles of the `teacher` rows alone. Z["T"] marks day and group: forecasts are against the group's average of the day."""
+    Y, y, Q = Z.fri.dt.year.to_numpy(), centred(Z.y.clip(-1, 2), Z["T"]).to_numpy(float), Z.assign(t=Z["T"]); u = Z.traded / Z.lev; out, tx, W = pd.Series(np.nan, Z.index), pd.Series(np.nan, Z.index), {}
+    for a in years:
+        past, now = (Y < a) & (Y >= a - SPAN) & teacher, Y == a; X = centred(pd.DataFrame(RIVALS[rival](Z)).astype(float), Z["T"]) if rival else forces(Q, budget(Z, past)[0]); A = X.to_numpy(); w = np.linalg.solve(A[past].T @ A[past], A[past].T @ y[past]); out[now] = A[now] @ w; W[a] = dict(zip(X.columns, w)); g = u[past].groupby(Z.n[past]).mean(); tx[now] = Z.n[now].map(g).fillna(g.mean())
+    return out, tx * Z.lev, W
+
+
+def book_by_edge(Z, f, tx, half=.5, bp=5., cap=CAP, caution=CAUTION):
+    """Position = forecast edge over the expected cost, at most 5% of a side; the larger side is scaled to the smaller, a side holds at most one dollar of premium; days with few chances stay mostly in cash. Each entry day has FULL dollars of capital."""
+    q = pd.DataFrame({"t": Z.t, "fri": Z.fri, "f": centred(caution * f, Z["T"]), "y": Z.y, "x": half * Z.hs + bp / 1e4 * tx, "c": half * Z.hs + bp / 1e4 * Z.traded, "m": MARGIN * Z.lev}); q["a"] = (q.f.abs() - q.x).clip(0, cap); q = q[q.a > 0]; q["buy"] = q.f > 0; side = q.groupby(["t", "buy"]).a.sum().unstack().reindex(columns=[True, False]).fillna(0); full = side.min(axis=1).clip(upper=1)
+    k = pd.Series(full.reindex(q.t).to_numpy() / side.to_numpy()[side.index.get_indexer(q.t), np.where(q.buy, 0, 1)], q.index); q["a"] *= k; need = full + (q.a * q.m).where(~q.buy, 0).groupby(q.t).sum(); q["a"] *= q.t.map(FULL / need.clip(lower=FULL)); s = np.where(q.buy, 1, -1); days = Z.drop_duplicates("t").set_index("t").fri
+    d = pd.DataFrame({"gross": s * q.a * q.y / FULL, "cost": q.a * q.c / FULL, "bought": np.where(q.buy, q.a * q.y, 0) / FULL, "n": 1., "used": np.where(q.buy, q.a, 0)}).groupby(q.t).sum().reindex(days.index).fillna(0).groupby(days).mean(); d["net"] = d.gross - d.cost; d.attrs["w"] = q.assign(w=s * q.a)[["w"]]; return d
