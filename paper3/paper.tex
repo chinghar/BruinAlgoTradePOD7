@@ -24,8 +24,8 @@
 We report a stock strategy that passed every condition we had fixed in advance, was reproduced by a second
 program, and still does not survive realistic trading costs. The strategy moves a market-neutral book of
 liquid stocks at every closing and every opening auction: one portfolio is held overnight, another during
-the day. Its forecasts use only each stock's own past night and day returns. They start from what US stocks
-taught and adapt to each market. All design choices were made on US data. One run on Japan, Australia, Canada
+the day. The pattern it trades is known: night returns tend to persist into later nights, and day returns into later days. Its forecasts use only
+each stock's own past night and day returns. They start from what US stocks taught and adapt to each market. All design choices were made on US data. One run on Japan, Australia, Canada
 and seven European countries in 2020--2024 gave a net Sharpe ratio of 3.96 from daily and 2.52 from monthly
 returns, with an alpha $t$-statistic of 6.59. One run on the held-back period 2025--2026 gave 2.58 and 2.76. A
 rebuild from the raw price files matches the daily returns with a correlation above 0.999. But the test charged a flat
@@ -75,12 +75,12 @@ from the raw files, and realistic trading costs charged on the same trades.
         best net Sharpe ratio at any size is 0.71 in 2020--2024 and 0.46 in 2025--2026.
 \end{enumerate}
 
-\paragraph{Contributions.} First, we show that a rule taught by US night and day returns forecasts night and day returns in four
-other markets, before costs, on data that no design choice had seen. Second, we document a failure that the usual
-safeguards did not catch. Rules written in advance, a single run, a held-back period, a correction for the
-number of strategies tried and an independent rebuild all said yes. The error was in an assumption that none of them
-tests: that a trade costs the same whatever its size. Third, we give the size of the book at which the
-profit disappears under several impact estimates from US auctions.
+\paragraph{Contributions.} Our main contribution is a documented case. A strategy passed rules written in advance, a single run, a held-back
+period, a correction for the number of strategies tried and an independent rebuild, and still failed. The error was in an assumption that none of
+these safeguards tests: that a trade costs the same whatever its size. That costs can remove the profit of fast trading is well known; the case shows how a careful
+test can miss it. Second, we give the size of the book at which the profit disappears under several impact estimates from US auctions. Third,
+we show that a rule taught by US night and day returns forecasts them in four other markets, before costs, on data that no design choice
+had seen. The night and day pattern itself was already known, also outside the US (Section~\ref{sec:lit}).
 
 We do not present the strategy as an investment. No money was traded.
 
@@ -92,8 +92,16 @@ We do not present the strategy as an investment. No money was traded.
 in nine other large markets, among them Japan, Australia, Canada and Germany. They remark that trading in and out at
 this frequency may be profitable after costs for investors who execute well, and leave the question open.
 \citet{wang2026} finds a similar pattern across linked firms in the US: high overnight returns of a firm's peers are
-followed by high overnight returns of the firm, which reverse during the day. \citet{lgdc2026} forecast the intraday returns of Chinese
+followed by high overnight returns of the firm, which reverse during the day.
+\citet{bbm2026} report that portfolios formed on past day returns show momentum, while portfolios formed on past night returns do not.
+\citet{lgdc2026} forecast the intraday returns of Chinese
 stocks from US returns.
+
+\paragraph{Trading the pattern.} Two papers that we found come closest to our strategy. \citet{dkw2015} buy stocks with low returns overnight, sell stocks with high ones, and hold them
+until the close. In 1993--2014 this earned annual Sharpe ratios between 16 and 24 in the US, France and Germany, Japan and the UK. We found no results after costs in the draft that we
+read. It does show how much depends on the opening price: for S\&P 500 stocks in 2011--2014 the return falls from 0.36\% a day for trades right after the open to 0.04\% for trades
+15 minutes later. They hold no positions overnight. \citet{lachance2023} studies the opposite case, investing only overnight, in US stocks whose night returns were high in the past, and
+discusses the costs of doing so.
 
 \paragraph{Forecasting abroad.} \citet{cjz2025} forecast international stock returns with machine learning and find that
 models trained in each market do better than models trained in the US. We use both sources: US data set the starting
@@ -109,9 +117,11 @@ square root of the order size, that a linear rule understates it for the usual r
 \citet{scm2023} study auctions in Paris and find a different shape: no impact for very small orders, then a linear part, then a steeper one for very large orders. The shape of the
 impact of small orders therefore remains an open question, and our conclusion for small books depends on it.
 
-\paragraph{What is new.} We found no earlier paper that tests one cost-aware book moving between a night and a day portfolio
-through both auctions, taught in one country and adapted in others, with results after costs. This statement rests on web
-searches, not on a systematic review.
+\paragraph{What is new.} The parts of the strategy are known: the pattern, in the US and abroad; trading it during the day in several countries; investing only at night; and the damage that costs do
+to fast trading. We found no earlier paper that puts them together in one cost-aware book that moves between a night and a day portfolio at both auctions, starts from US data,
+adapts to each market, and is then charged costs that depend on its size. The strategy is therefore a new combination, not a new pattern, and trading firms may run similar books
+without publishing them. We think the case study is the more useful part. These statements rest on web searches, not on a systematic review. Of \citet{lachance2023} and \citet{bbm2026} we read only the abstracts, and a summary of an earlier version of the first,
+and of \citet{dkw2015} a conference draft from 2015, so later versions may contain more.
 
 % =====================================================================
 \section{The strategy}
@@ -647,6 +657,11 @@ D.~H. Bailey and M.~L\'opez de Prado.
 \newblock The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting and non-normality.
 \newblock \emph{Journal of Portfolio Management}, 40(5):94--107, 2014.
 
+\bibitem[Barardehi et~al.(2026)]{bbm2026}
+Y.~H. Barardehi, V.~Bogousslavsky, and D.~Muravyev.
+\newblock What drives momentum and reversal? Evidence from day and night signals.
+\newblock \emph{Review of Financial Studies}, 39(10):3378--3411, 2026.
+
 \bibitem[Chen and Welch(2026)]{cw2026}
 A.~Y. Chen and I.~Welch.
 \newblock What useful alphas?
@@ -656,6 +671,11 @@ A.~Y. Chen and I.~Welch.
 D.~Choi, W.~Jiang, and C.~Zhang.
 \newblock Alpha go everywhere: Machine learning and international stock returns.
 \newblock \emph{Review of Asset Pricing Studies}, 15(3--4):288--331, 2025.
+
+\bibitem[Della Corte et~al.(2015)]{dkw2015}
+P.~Della Corte, R.~Kosowski, and T.~Wang.
+\newblock Market closure and short-term reversal.
+\newblock Working paper, conference draft, November 2015.
 
 \bibitem[Fama and French(2015)]{ff2015}
 E.~F. Fama and K.~R. French.
@@ -681,6 +701,11 @@ N.~Jegadeesh and Y.~Wu.
 T.~I. Jensen, B.~Kelly, and L.~H. Pedersen.
 \newblock Is there a replication crisis in finance?
 \newblock \emph{Journal of Finance}, 78(5):2465--2518, 2023.
+
+\bibitem[Lachance(2023)]{lachance2023}
+M.-E. Lachance.
+\newblock Night trading: Lower risk but higher returns?
+\newblock \emph{Review of Financial Economics}, 41(4):347--363, 2023.
 
 \bibitem[Liu et~al.(2026)]{lgdc2026}
 J.~Liu, M.~Grith, X.~Dong, and M.~Cucuringu.

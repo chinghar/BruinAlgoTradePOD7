@@ -81,7 +81,7 @@ for k, h in (("itemize", "ul"), ("enumerate", "ol")):
 t = re.sub(r"\\paragraph\{([^}]*)\}", r"\n\n<b>\1</b>&ensp;", t)
 for _ in range(2):
     t = re.sub(r"\\emph\{([^{}]*)\}", r"<em>\1</em>", re.sub(r"\\textbf\{([^{}]*)\}", r"<b>\1</b>", re.sub(r"\\texttt\{([^{}]*)\}", r"<code>\1</code>", t)))
-for a, b in {r"\%": "%", r"\_": "_", "{,}": ",", "---": "—", "--": "–", "``": "“", "''": "”", r"\'o": "ó", r"\^a": "â", "~": " ", r"\centering": "", r"\smallskip": "", r"\medskip": "<br>", r"\bigskip": "", r"\noindent": "", r"\\": "<br>"}.items():
+for a, b in {r"\%": "%", r"\&": "&amp;", r"\_": "_", "{,}": ",", "---": "—", "--": "–", "``": "“", "''": "”", r"\'o": "ó", r"\^a": "â", "~": " ", r"\centering": "", r"\smallskip": "", r"\medskip": "<br>", r"\bigskip": "", r"\noindent": "", r"\\": "<br>"}.items():
     t = t.replace(a, b)
 left = sorted(set(re.findall(r"\\[A-Za-z]+", t))); assert not left, left
 P = [p.strip() for p in re.split(r"\n\s*\n", t) if p.strip()]; t = "\n".join(p if re.match(r"<(h\d|ul|ol|figure|div|p\b)|@@", p) else f'<p class="ref">{p[5:]}</p>' if p.startswith("@bib") else f"<p>{p}</p>" for p in P); t = re.sub(r"@@(\d+)@@", lambda m: keep[int(m[1])], t).replace("\ue000", "$")
