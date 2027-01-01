@@ -55,7 +55,9 @@ We also report what went wrong, because it changes how far the result can be tru
 \label{sec:related}
 
 That options overreact is an old finding \citep{stein1989}. Close to our work, \citet{cw2023} show that options on stocks with extreme daily moves in either direction earn lower hedged returns afterwards, and explain it by buyers whose attention is caught. \citet{yan2022} finds
-that straddles on stocks whose volatility has risen sharply earn 5.3\% a month less than straddles on stocks whose volatility has fallen sharply. \citet{bw2026} study jumps in implied volatility and find high returns from selling options after them. The direction of our effect after a shock is therefore known.
+that straddles on stocks whose volatility has risen sharply earn 5.3\% a month less than straddles on stocks whose volatility has fallen sharply. \citet{bw2026} study jumps in the implied volatility of US stocks and find high returns, before costs, from selling options on the day of the jump. They do not follow the error over the days after it. The direction of our effect after a shock is therefore known.
+
+The split of motion into two kinds also has a forerunner. \citet{abd2007} separate jumps from the smooth part of the daily variance and find that jumps say little about later volatility. That is a result on forecasting. We take the split to option prices, where the two parts are read wrongly in opposite directions.
 
 \citet{gs2009} sort options by the gap between past and implied volatility. Our energy budget is a relative of their gap, and their measure is one of the two rivals the law has to beat. \citet{gxz2018} study straddles before earnings reports.
 
@@ -284,9 +286,15 @@ Prices and quotes are licensed from OptionMetrics, CRSP, Compustat and I/B/E/S t
 The code, the analysis and the text of this draft were produced with an AI coding assistant (Claude) under the direction of the authors. The authors are responsible for the content.
 
 % =====================================================================
-% Draft note. Abstract or search summary only: cw2023, yan2022, bw2026, gs2009, gxz2018, lm2003, petersen2010, km2018.
+% Draft note. Read in full: bw2026 (itself an open draft). yan2022 could not be opened; it may hold returns by horizon, which would weaken the claim on the cooling curve. Read it first.
+% Abstract or search summary only: abd2007, cw2023, yan2022, gs2009, gxz2018, lm2003, petersen2010, km2018.
 % Cited from general knowledge, to be read before submission: stein1989, mp2020, hp2016, blp2014, ff2015, lo2002, nw1987.
 \begin{thebibliography}{99}
+\bibitem[Andersen et~al.(2007)]{abd2007}
+T.~G. Andersen, T.~Bollerslev, and F.~X. Diebold.
+\newblock Roughing it up: Including jump components in the measurement, modeling, and forecasting of return volatility.
+\newblock \emph{Review of Economics and Statistics}, 89(4):701--720, 2007.
+
 \bibitem[Bailey and L\'opez de Prado(2014)]{blp2014}
 D.~H. Bailey and M.~L\'opez de Prado.
 \newblock The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting and non-normality.
