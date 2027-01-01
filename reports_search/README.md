@@ -36,3 +36,13 @@ These are screening results, not registered tests. They come from notes taken du
 - Options offered more edge per trade, which is how idea 32 came up.
 - Compare each price series with a second source before the first test. Two errors in European prices were found only after results had been seen.
 - Count of trials used for idea 32: 1,500.
+
+# After idea 32 (also 2027-01-01)
+
+| Idea | What was found | Outcome |
+|---|---|---|
+| Stress transfer: reports of peers that moved more than usual load the companies still to report | 0.6 to 0.8% of the straddle's price per standard deviation (t about 2); shocks at peers -0.6 to -0.8% (t -2 to -3) | Too small against option costs. Design years only |
+| Quake law in corporate bonds, 2005-2012 | No cooling curve after shocks; only the known lag of bonds behind stocks | Dropped |
+| Phase slip: will the report fall before expiry? | The date can be forecast (AUC 0.97) and surprise dates move straddles by 15 to 18%, but peers' slips add nothing and the gain roughly halves after 2006 | Dropped. Design years only |
+| STOXX sector and country futures: gaps, one-way coupling | Gaps over five days fade a little (gross Sharpe 0.9), net of costs far less; one-way coupling gives nothing | Dropped. Design years only |
+| Creep of dividend futures (idea 33) | Real on unseen years (t 3.7) | Failed its frozen test. See [result](../reports_creep/RESULTS.md) |

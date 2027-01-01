@@ -85,12 +85,13 @@ HOLDOUT 1973-1996 (never opened by us). `reports_v2/final.md` holds the verdict.
 ## Strategy search (branch `heat-and-quakes`)
 
 Later ideas each have a folder `reports_<name>/` with their rules (`PREREG.md`) and outcome (`RESULTS.md`), and code in
-`scripts/<name>/` and `src/netspec/edge/`. Those that passed or were written up:
+`scripts/<name>/` and `src/netspec/edge/`. Recent ones:
 
 | Idea | Outcome | Results | Paper |
 |---|---|---|---|
 | 30, day-night engine abroad | passes its registered bar, fails on price impact | `reports_engine2/` | `paper3/` |
 | 31, closing-auction kicks | passes, edge fading | `reports_kick/` | `paper4/` |
 | 32, heat and quakes in stock options | passes after two data repairs, thin options | `reports_quake/` | `paper5/` |
+| 33, creep of dividend futures | fails: real effect, smaller than its costs | `reports_creep/` | |
 
-`reports_search/README.md` lists every idea tried between 31 and 32 and why it was dropped.
+`reports_search/README.md` lists every idea tried after 31 and why it was dropped.
