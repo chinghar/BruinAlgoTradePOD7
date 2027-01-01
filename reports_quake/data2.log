@@ -1,0 +1,5 @@
+Europe: gross points 132.4; 97413 straddles on 248 days; parity gap in % of the stock price, 1, 50 and 99% quantiles [-3.3, -0.1, 0.9] ; beyond 5%: 0.19% of straddles; names beyond 5% on more than 30% of their days: 0, their points 0.0
+  no stock price on the last three days: 0.04% of straddles, 30 names, points 0.9
+  price at expiry stored with the options: 95% of straddles; path off by more than 3%: 0.68%, without a split or distribution in Compustat 0.30%, points 0.7
+US others: gross points 185.0; 132108 straddles on 288 days; parity gap in % of the stock price, 1, 50 and 99% quantiles [-2.2, 0.0, 0.9] ; beyond 5%: 0.08% of straddles; names beyond 5% on more than 30% of their days: 12, their points -7.5
+  no stock price on the last three days: 0.24% of straddles, 267 names, points 1.2

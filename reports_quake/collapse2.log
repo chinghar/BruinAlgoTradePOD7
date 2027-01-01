@@ -1,0 +1,89 @@
+   Omori shape: chi2 10.7 days 49.4
+2006-2012 US common {'depth': np.float64(0.093), 'depth_se': np.float64(0.014), 'days': np.float64(32.144), 'days_se': np.float64(10.799), 'level': np.float64(0.032), 'level_se': np.float64(0.016), 'chi2': 9.658, 'points': 11}
+         x  straddle  se straddle  priced  comes  size x  size straddle  size se straddle  size priced  size comes
+0    0.496    -0.060        0.007   0.100  0.027   0.005          0.008             0.001       -0.022      -0.015
+1    2.000    -0.049        0.006   0.089  0.026   0.110         -0.005             0.003        0.043       0.036
+2    3.000    -0.051        0.006   0.082  0.020   0.328         -0.020             0.004        0.053       0.033
+3    4.495    -0.047        0.005   0.080  0.026   0.635         -0.033             0.005        0.068       0.035
+4    6.499    -0.051        0.006   0.073  0.021   0.937         -0.042             0.005        0.083       0.033
+5    8.987    -0.043        0.005   0.071  0.027   1.276         -0.046             0.006        0.105       0.042
+6   12.504    -0.034        0.004   0.067  0.030   1.814         -0.073             0.012        0.153       0.037
+7   17.504    -0.026        0.005   0.062  0.034     NaN            NaN               NaN          NaN         NaN
+8   24.454    -0.008        0.005   0.064  0.049     NaN            NaN               NaN          NaN         NaN
+9   34.436     0.007        0.004   0.066  0.062     NaN            NaN               NaN          NaN         NaN
+10  50.145     0.007        0.004   0.074  0.070     NaN            NaN               NaN          NaN         NaN
+   Omori shape: chi2 3.2 days 11.2
+2006-2012 Europe {'depth': np.float64(0.065), 'depth_se': np.float64(0.012), 'days': np.float64(11.61), 'days_se': np.float64(5.479), 'level': np.float64(-0.003), 'level_se': np.float64(0.008), 'chi2': 2.834, 'points': 11}
+         x  straddle  se straddle  priced  comes  size x  size straddle  size se straddle  size priced  size comes
+0    0.497    -0.060        0.014   0.071  0.018   0.003          0.004             0.001       -0.014      -0.010
+1    2.000    -0.060        0.014   0.071  0.005   0.110         -0.009             0.005        0.041       0.034
+2    3.000    -0.063        0.016   0.074  0.010   0.326         -0.012             0.007        0.052       0.037
+3    4.500    -0.041        0.014   0.077  0.015   0.633         -0.028             0.009        0.077       0.042
+4    6.504    -0.036        0.011   0.069  0.017   0.933         -0.040             0.011        0.095       0.043
+5    8.995    -0.044        0.010   0.067  0.015   1.270         -0.048             0.018        0.094       0.030
+6   12.499    -0.015        0.011   0.065  0.028   1.818         -0.112             0.024        0.084      -0.043
+7   17.491    -0.019        0.016   0.067  0.041     NaN            NaN               NaN          NaN         NaN
+8   24.449    -0.011        0.012   0.052  0.040     NaN            NaN               NaN          NaN         NaN
+9   34.423    -0.003        0.010   0.046  0.039     NaN            NaN               NaN          NaN         NaN
+10  50.408    -0.006        0.009   0.036  0.016     NaN            NaN               NaN          NaN         NaN
+   Omori shape: chi2 2.1 days 24.1
+2006-2012 US others {'depth': np.float64(0.056), 'depth_se': np.float64(0.014), 'days': np.float64(18.73), 'days_se': np.float64(13.68), 'level': np.float64(0.007), 'level_se': np.float64(0.015), 'chi2': 1.878, 'points': 11}
+         x  straddle  se straddle  priced  comes  size x  size straddle  size se straddle  size priced  size comes
+0    0.462    -0.037        0.012  -0.078 -0.099   0.003          0.002             0.001       -0.011      -0.005
+1    2.000    -0.050        0.014  -0.052 -0.084   0.110         -0.001             0.006        0.063       0.053
+2    3.000    -0.046        0.013  -0.035 -0.075   0.327         -0.014             0.007        0.060       0.041
+3    4.481    -0.038        0.011  -0.011 -0.042   0.636         -0.028             0.009        0.042       0.010
+4    6.482    -0.035        0.013   0.021 -0.018   0.937         -0.028             0.012        0.002      -0.018
+5    8.975    -0.023        0.010   0.047  0.011   1.279         -0.044             0.015       -0.016      -0.061
+6   12.476    -0.023        0.012   0.041  0.011   2.102         -0.085             0.016       -0.113      -0.180
+7   17.454    -0.018        0.012   0.048  0.022     NaN            NaN               NaN          NaN         NaN
+8   24.418    -0.003        0.010   0.062  0.046     NaN            NaN               NaN          NaN         NaN
+9   34.433     0.000        0.010   0.065  0.054     NaN            NaN               NaN          NaN         NaN
+10  50.271     0.001        0.010   0.070  0.063     NaN            NaN               NaN          NaN         NaN
+2006-2012 one time constant for all: 16.1 +- 4.6 chi2 of equality 2.92 on 2
+   Omori shape: chi2 8.5 days 43.4
+2013-2024 US common {'depth': np.float64(0.088), 'depth_se': np.float64(0.009), 'days': np.float64(29.266), 'days_se': np.float64(6.708), 'level': np.float64(0.028), 'level_se': np.float64(0.01), 'chi2': 6.97, 'points': 11}
+         x  straddle  se straddle  priced  comes  size x  size straddle  size se straddle  size priced  size comes
+0    0.490    -0.053        0.004   0.101  0.039   0.006          0.008             0.001       -0.019      -0.011
+1    2.000    -0.053        0.004   0.071  0.016   0.110          0.003             0.002        0.034       0.033
+2    3.000    -0.052        0.004   0.066  0.011   0.328         -0.011             0.002        0.028       0.018
+3    4.493    -0.051        0.004   0.058  0.006   0.636         -0.028             0.003        0.034       0.008
+4    6.497    -0.047        0.004   0.049  0.004   0.938         -0.041             0.004        0.047       0.007
+5    8.987    -0.039        0.003   0.040  0.001   1.277         -0.061             0.004        0.068       0.005
+6   12.514    -0.029        0.004   0.030  0.003   1.844         -0.081             0.007        0.166       0.066
+7   17.501    -0.019        0.003   0.031  0.011     NaN            NaN               NaN          NaN         NaN
+8   24.455    -0.008        0.003   0.038  0.026     NaN            NaN               NaN          NaN         NaN
+9   34.474     0.004        0.003   0.061  0.056     NaN            NaN               NaN          NaN         NaN
+10  50.160     0.010        0.004   0.085  0.081     NaN            NaN               NaN          NaN         NaN
+   Omori shape: chi2 2.4 days 38.1
+2013-2024 Europe {'depth': np.float64(0.087), 'depth_se': np.float64(0.014), 'days': np.float64(27.317), 'days_se': np.float64(10.806), 'level': np.float64(0.022), 'level_se': np.float64(0.016), 'chi2': 2.08, 'points': 11}
+         x  straddle  se straddle  priced  comes  size x  size straddle  size se straddle  size priced  size comes
+0    0.490    -0.059        0.007   0.099  0.041   0.005          0.008             0.001       -0.017      -0.010
+1    2.000    -0.062        0.008   0.091  0.030   0.110         -0.003             0.004        0.028       0.026
+2    3.000    -0.058        0.007   0.089  0.027   0.327         -0.021             0.004        0.044       0.025
+3    4.493    -0.047        0.007   0.076  0.022   0.635         -0.044             0.006        0.060       0.027
+4    6.499    -0.050        0.006   0.077  0.026   0.936         -0.052             0.008        0.080       0.034
+5    8.998    -0.045        0.007   0.069  0.028   1.273         -0.064             0.008        0.104       0.030
+6   12.495    -0.032        0.007   0.060  0.030   1.847         -0.102             0.015        0.192       0.082
+7   17.504    -0.023        0.007   0.054  0.033     NaN            NaN               NaN          NaN         NaN
+8   24.464    -0.011        0.007   0.053  0.039     NaN            NaN               NaN          NaN         NaN
+9   34.406    -0.000        0.007   0.048  0.047     NaN            NaN               NaN          NaN         NaN
+10  50.384     0.007        0.006   0.040  0.038     NaN            NaN               NaN          NaN         NaN
+   Omori shape: chi2 1.9 days 23.1
+2013-2024 US others {'depth': np.float64(0.074), 'depth_se': np.float64(0.009), 'days': np.float64(19.843), 'days_se': np.float64(6.766), 'level': np.float64(0.011), 'level_se': np.float64(0.011), 'chi2': 1.753, 'points': 11}
+         x  straddle  se straddle  priced  comes  size x  size straddle  size se straddle  size priced  size comes
+0    0.456    -0.064        0.007  -0.072 -0.127   0.004          0.006             0.001       -0.013      -0.008
+1    2.000    -0.059        0.007  -0.038 -0.081   0.111          0.002             0.004        0.054       0.052
+2    3.000    -0.047        0.007  -0.020 -0.060   0.328         -0.013             0.004        0.056       0.042
+3    4.490    -0.048        0.006  -0.001 -0.039   0.636         -0.026             0.005        0.049       0.025
+4    6.494    -0.044        0.006   0.017 -0.023   0.937         -0.041             0.006        0.033      -0.001
+5    8.977    -0.035        0.006   0.032 -0.001   1.280         -0.055             0.007       -0.001      -0.046
+6   12.490    -0.030        0.006   0.038  0.009   2.150         -0.100             0.011       -0.134      -0.226
+7   17.463    -0.022        0.006   0.045  0.024     NaN            NaN               NaN          NaN         NaN
+8   24.430    -0.012        0.006   0.058  0.044     NaN            NaN               NaN          NaN         NaN
+9   34.416     0.001        0.006   0.068  0.058     NaN            NaN               NaN          NaN         NaN
+10  50.205     0.002        0.007   0.077  0.069     NaN            NaN               NaN          NaN         NaN
+2013-2024 one time constant for all: 25.0 +- 4.4 chi2 of equality 1.03 on 2
+one curve for all six: {'depth': 0.083, 'depth_se': 0.005, 'days': 26.381, 'days_se': 3.743, 'level': 0.022, 'level_se': 0.006, 'chi2': 40.972, 'points': 66.0}
+excess of priced over coming volatility: {'depth': 0.065, 'depth_se': 0.002, 'days': 16.953, 'days_se': 1.736, 'level': 0.0, 'level_se': 0.002, 'chi2': 86.314, 'points': 66.0}
+{'2006-2012 US common': {'depth': 0.077, 'depth_se': 0.005, 'days': 18.224, 'days_se': 3.793, 'level': 0.004, 'level_se': 0.006, 'chi2': 2.717, 'points': 11.0}, '2006-2012 Europe': {'depth': 0.063, 'depth_se': 0.01, 'days': 13.869, 'days_se': 6.631, 'level': -0.011, 'level_se': 0.008, 'chi2': 5.744, 'points': 11.0}, '2006-2012 US others': {'depth': 28.679, 'depth_se': 8.726, 'days': 45529.496, 'days_se': 0.011, 'level': 28.643, 'level_se': 8.722, 'chi2': 3.557, 'points': 11.0}, '2013-2024 US common': {'depth': 0.066, 'depth_se': 0.003, 'days': 14.978, 'days_se': 2.156, 'level': -0.0, 'level_se': 0.003, 'chi2': 4.076, 'points': 11.0}, '2013-2024 Europe': {'depth': 0.074, 'depth_se': 0.007, 'days': 19.009, 'days_se': 4.761, 'level': 0.006, 'level_se': 0.007, 'chi2': 5.386, 'points': 11.0}, '2013-2024 US others': {'depth': 0.047, 'depth_se': 0.006, 'days': 17.416, 'days_se': 6.485, 'level': -0.004, 'level_se': 0.006, 'chi2': 2.191, 'points': 11.0}}

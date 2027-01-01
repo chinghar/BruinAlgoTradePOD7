@@ -56,19 +56,22 @@ def underlying():
 
 
 def match():
-    """Compustat Global share of each optionable common stock: by ISIN, else by price on one day in every second month."""
+    """Compustat Global line of each optionable common stock: the line whose closes equal the stock price stored with the options, among the lines of the company with the same ISIN; else among all lines in European currencies. Sampled: one day in every second month."""
     def make():
         U = underlying(); ids = ",".join(map(str, sorted(U.s.unique()))); n = ask(f"select n.securityid::int s, n.isin, n.effectivedate d from optionm_europe.security_name n join optionm_europe.security m using (securityid) where m.{SHARES} and n.securityid in ({ids})"); every = ",".join(f"'{i}'" for i in n["isin"].dropna().unique())
-        a = n.merge(ask(f"select gvkey, iid, isin from comp_global_daily.g_security where isin in ({every})"), on="isin").sort_values("d").drop_duplicates("s", keep="last").assign(how="isin"); rest = list(set(n.s) - set(a.s)); u = U.sort_values("n").drop_duplicates(["s", "date"], keep="last"); d = pd.Series(sorted(u.date.unique())); d = d[d.dt.day.between(8, 18) & (d.dt.month % 2 == 1)]; d = list(d.groupby(d.dt.to_period("M")).first()); H = []
+        firm = n.merge(ask(f"select gvkey, isin from comp_global_daily.g_security where isin in ({every})"), on="isin")[["s", "gvkey"]].drop_duplicates(); u = U[U.s.isin(n.s)].sort_values("n").drop_duplicates(["s", "date"], keep="last"); d = pd.Series(sorted(u.date.unique())); d = d[d.dt.day.between(8, 18) & (d.dt.month % 2 == 1)]; d = list(d.groupby(d.dt.to_period("M")).first()); of = u[u.date.isin(d)].groupby("s").size()
         one = lambda t: ask(f"select gvkey, iid, prccd::float8 p from comp_global_daily.g_secd where datadate = '{t.date()}' and prccd > 0 and curcdd in ('EUR','GBP','CHF','SEK','NOK','DKK','USD','PLN','HUF','CZK') order by 3")
         with ThreadPoolExecutor(5) as ex:
-            for t, p in zip(d, ex.map(one, d)):
-                x, v = u[(u.date == t) & u.s.isin(rest)], p.p.to_numpy()
-                for s, c in zip(x.s, x.u):
-                    for z in (1, 100, .01):
-                        i, j = np.searchsorted(v, [c * z * (1 - NEAR), c * z * (1 + NEAR)]); H += [(s, g, w) for g, w in zip(p.gvkey[i:j], p.iid[i:j])]
-        H = pd.DataFrame(H, columns=["s", "gvkey", "iid"]).groupby(["s", "gvkey", "iid"]).size().rename("hit").reset_index(); H["of"] = H.s.map(u[u.date.isin(d)].groupby("s").size()); H = H[(H.hit >= ENOUGH) & (H.hit >= MOST * H["of"])].sort_values("hit", ascending=False).drop_duplicates("s")
-        return pd.concat([a, H.assign(how="price")])[["s", "gvkey", "iid", "how"]]
+            P = dict(zip(d, ex.map(one, d)))
+        def best(H, how):
+            H = H.groupby(["s", "gvkey", "iid"]).size().rename("hit").reset_index(); H["of"] = H.s.map(of); return H[(H.hit >= ENOUGH) & (H.hit >= MOST * H["of"])].sort_values(["hit", "iid"], ascending=[False, True]).drop_duplicates("s").assign(how=how)
+        H = [u[u.date == t].merge(firm, on="s").merge(p, on="gvkey") for t, p in P.items()]; H = pd.concat(H); r = np.log(H.p / H.u).to_numpy()[:, None] - np.log([1, 100, .01]); a = best(H[(np.abs(r) < NEAR).any(axis=1)], "isin"); rest, H = list(set(n.s) - set(a.s)), []
+        for t, p in P.items():
+            x, v = u[(u.date == t) & u.s.isin(rest)], p.p.to_numpy()
+            for s, c in zip(x.s, x.u):
+                for z in (1, 100, .01):
+                    i, j = np.searchsorted(v, [c * z * (1 - NEAR), c * z * (1 + NEAR)]); H += [(s, g, w) for g, w in zip(p.gvkey[i:j], p.iid[i:j])]
+        return pd.concat([a, best(pd.DataFrame(H, columns=["s", "gvkey", "iid"]), "price")])[["s", "gvkey", "iid", "how", "hit", "of"]]
     return kept("match", make)
 
 
