@@ -57,6 +57,16 @@ Return 15.0% a year on the capital of one cycle, 7.5% on all capital in use (two
 - `rebuild2.py`: 400 random straddles rebuilt from raw files by separate code; 399 agree.
 - `data2.py`: put-call parity and price paths after the repairs. No group of wrong prices is left that adds to the profit. Twelve US names disagree with their options on many days (hard to borrow, or wrong); together they cost the book 7.5 gross points.
 
+- Hashes: `frozen2_repaired_first.sha256` lists `run2.py` and `AMENDMENT2.md` as they were before the held-back part was added. Those two versions were not committed. The other hash lists match the files of their commits.
+
+### The four requirements
+| Requirement | Verdict | Weakest point |
+|---|---|---|
+| Physics-based | Met. The law keeps heat, which relaxes, apart from quakes, which release strain. The cooling after a quake was written down before the test. | On new securities two of four claims are clear, one just holds, one is too weak. |
+| Passes the metrics | Met. Every line of the bar, and the held-back check. | The test was repeated twice after data errors. Much of the profit sits in options that trade rarely. 1.9% a year at doubled costs. |
+| Related to the original idea | Met, loosely. Heat also flows between companies with similar products, as in the first proposal. | That flow helps to forecast volatility but adds nothing to the profit. Europe has no such network. |
+| Novel | Met in part. The law, the curve over days and the transfer between markets look new. | The direction of the effect after a shock was known. |
+
 ### Novelty
 Known: options are too dear after large moves ([Choy and Wei 2023](https://papers.ssrn.com/abstract=3141970)) and after rises in volatility ([Yan](https://researchportal.hkust.edu.hk/en/studentTheses/overreaction-to-volatility-shock-and-option-returns/), [Baule and Wasielewski 2026](http://wp.lancs.ac.uk/fofi2026/files/2026/03/FoFI-2026-134-Niklas-Wasielewski.pdf)); the gap between past and implied volatility predicts option returns ([Goyal and Saretto 2009](https://www.erim.eur.nl/fileadmin/erim_content/documents/10)); jumps say little about later volatility ([Andersen, Bollerslev and Diebold 2007](https://www.nber.org/papers/w11775)); aftershocks follow Omori's law ([Lillo and Mantegna](https://arxiv.org/pdf/cond-mat/0111257v1), [Petersen and others](https://arxiv.org/pdf/1006.1882)).
 Not found in searches on 2027-01-01: a law that splits motion into heat and quakes to price options, the error of single-stock options measured day by day after a shock, one time constant on two continents, and constants carried from US stocks to Europe and to funds without refitting. Only Baule and Wasielewski was read in full: US stocks, options sold on the day of the jump, before costs, no curve over later days. The others were read as abstracts or search summaries. Yan could not be opened and may hold returns by horizon; that would weaken the claim on the cooling curve.
