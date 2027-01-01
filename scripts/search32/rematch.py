@@ -1,0 +1,4 @@
+import sys, time; sys.path[:0] = ["src"]; from netspec.edge import quake_eu as eu; import pandas as pd
+t = time.time(); m = eu.match(); print(m.how.value_counts().to_dict(), "median share of days that agree", (m.hit / m["of"]).median().round(3), "5% worst", (m.hit / m["of"]).quantile(.05).round(3), round(time.time() - t), "s"); o = pd.read_parquet(eu.RAW / "old/match.parquet"); k = o.merge(m, on="s", how="outer", suffixes=("_old", ""), indicator=True); print("another line than before", int(((k.gvkey_old + k.iid_old) != (k.gvkey + k.iid))[k._merge == "both"].sum()), "| lost", int((k._merge == "left_only").sum()), "| gained", int((k._merge == "right_only").sum())); print(m[m.s == 509898].to_string())
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(5) as ex: print("rows", sum(map(len, ex.map(eu.stocks, range(2004, 2024)))), round(time.time() - t), "s")

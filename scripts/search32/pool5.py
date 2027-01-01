@@ -1,0 +1,13 @@
+"""Book in which money follows opportunity: position = edge over expected cost (never above 5% of a side), both sides equal, thin days stay mostly in cash. Capital fixed at 3.5 dollars a full side."""
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).parent)); from pool3 import *
+def book3(Z, f, tx, half=.5, bp=5., cap=.05, s=1., caution=.6, K=3.5, T=None):
+    q_ = pd.DataFrame({"t": Z["T"] if "T" in Z else Z.t, "d": Z.t, "fri": Z.fri, "f": caution * f, "y": Z.y, "x": half * Z.hs + bp / 1e4 * tx, "c": half * Z.hs + bp / 1e4 * Z.traded, "m": .2 * Z.lev}); q_["f"] = q.centred(q_.f, q_.t); q_["a"] = np.minimum(s * (q_.f.abs() - q_.x).clip(lower=0), cap); q_ = q_[q_.a > 0]; q_["buy"] = q_.f > 0
+    side = q_.groupby(["d", "buy"]).a.sum().unstack().reindex(columns=[True, False]).fillna(0); full = side.min(axis=1).clip(upper=1); scale = (1 / side).mul(full, axis=0).replace([np.inf, -np.inf], 0).fillna(0); q_["a"] *= np.where(q_.buy, q_.d.map(scale[True]), q_.d.map(scale[False])); need = full + (q_.a * q_.m).where(~q_.buy, 0).groupby(q_.d).sum(); fit = (K / need.clip(lower=K)); q_["a"] *= q_.d.map(fit); g = np.where(q_.buy, 1, -1) * q_.a * q_.y / K
+    days = Z.drop_duplicates("t").set_index("t").fri; d = pd.DataFrame({"gross": g, "cost": q_.a * q_.c / K, "n": 1., "used": q_.a * np.where(q_.buy, 1, 0)}).groupby(q_.d).sum().reindex(days.index).fillna(0).groupby(days).mean(); d["net"] = d.gross - d.cost; return d
+def show3(lab, z, f, tx, **kw): o = {c: book3(z, f, tx, h, bp, **kw) for c, h, bp in (("main", .5, 5), ("full", 1, 5), ("doubled", 1, 10))}; print(f"{lab:40s}", " | ".join(f"{c} net {bt.sharpe(x.net, 12):.2f} Lo {ratchet.lo_sharpe(x.net):.2f} n {x.n.mean():.0f} used {x.used.mean():.2f} ret {x.net.mean() * 1200:.1f}%" for c, x in o.items()), {y: round(v * 100, 1) for y, v in o["doubled"].net.groupby(o["doubled"].index.year).sum().items()}, flush=True); return o
+if __name__ == "__main__":
+    Z = load2(("far_design_b40", "eu_far_b40", "others_far_b40")); f, tx, _ = teach3(Z, range(2003, 2013), own=0.); ok = f.notna(); late = Z.fri.dt.year >= 2006
+    for s in (1., .5, 2.):
+        for nm, k in {"fresh": (Z.g > 0) & late, "US common": Z.g == 0}.items(): k = k & ok; show3(f"far {nm} slope {s} caution .6", Z[k], f[k], tx[k], s=s)
+    for ca in (.8, 1.): k = (Z.g > 0) & late & ok; show3(f"far fresh slope 1 caution {ca}", Z[k], f[k], tx[k], caution=ca)
+    D = pd.read_parquet(K / "design.parquet"); fr, W = q.walk(D, range(2003, 2013)); t1 = q.expected_trading(D, range(2003, 2013)); k = fr.notna(); show3("front US common (version 1 law)", D[k], fr[k], t1[k])

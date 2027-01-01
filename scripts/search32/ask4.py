@@ -1,0 +1,4 @@
+import sys, time; sys.path[:0] = ["src"]; from netspec.edge import quake_eu as eu; import pandas as pd
+n = pd.read_parquet(eu.RAW / "names.parquet"); c = n[n["it"] == 1]; I = c["isin"].dropna().unique(); print("isins", len(I)); isin = ",".join(f"'{x}'" for x in I); t = time.time()
+k = eu.ask(f"select gvkey, iid, isin, tpci, exchg, excntry, secstat, dsci from comp_global_daily.g_security where isin in ({isin})"); print("in Compustat Global security table", len(k), k["isin"].nunique(), round(time.time() - t, 1)); print(k.head().to_string()); k.to_parquet(eu.RAW / "gsec.parquet", index=False)
+m = c.merge(k, on="isin", how="left"); print("names with a match", m[m.gvkey.notna()].s.nunique(), "of", c.s.nunique()); miss = c[~c.s.isin(m[m.gvkey.notna()].s)]; print(miss.sort_values("s").head(25).to_string())

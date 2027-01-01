@@ -1,0 +1,13 @@
+"""Mortgage market as a whole: do customer flow and the size-price dipole today predict the price tomorrow? FN30, 2011-2015."""
+import sys; sys.path.insert(0,'scratch')
+from q import *; import numpy as np, statsmodels.api as sm
+c=con(); d=q("""select trd_exctn_dt d, substr(cusip_id,4,3) cp, cusip_id c, stlmnt_dt s, count(*)::int n, sum(entrd_vol_qt)/1e6 v, sum(entrd_vol_qt*rptd_pr)/1e6 pv, sum(rptd_pr) p, sum(ln(entrd_vol_qt)) l, sum(ln(entrd_vol_qt)*rptd_pr) pl,
+ coalesce(sum(entrd_vol_qt) filter (where cntra_mp_id<>'D' and rpt_side_cd='S'),0)/1e6 cb, coalesce(sum(entrd_vol_qt) filter (where cntra_mp_id<>'D' and rpt_side_cd='B'),0)/1e6 cs, percentile_cont(.5) within group (order by rptd_pr) filter (where cntra_mp_id='D' and trd_exctn_tm between '14:30' and '15:30') px,
+ percentile_cont(.5) within group (order by rptd_pr) filter (where cntra_mp_id='D' and trd_exctn_tm between '08:30' and '09:30') op
+ from trace_enhanced.trace_spds_tba_enhanced where trd_exctn_dt between '2011-05-16' and '2015-12-31' and trc_st='T' and (asof_cd is null or asof_cd not in ('A','R')) and trd_mod_4 is null and entrd_vol_qt>=1000000 and substr(cusip_id,1,3)='01F' and substr(cusip_id,7,1)='6' and rptd_pr between 70 and 130 and stlmnt_dt>=trd_exctn_dt+4 group by 1,2,3,4 having count(*)>=100""",c); d['d']=pd.to_datetime(d.d); d['s']=pd.to_datetime(d.s); d=d.sort_values(['cp','d','s']).drop_duplicates(['cp','d']); d=d[d.cp.isin(['030','032','040','042'])]
+d['D']=(d.p/d.n-d.pv/d.v)*32; d['Dl']=(d.p/d.n-d.pl/d.l)*32; d['f']=(d.cb-d.cs)/d.v; g=d.groupby('cp'); same=g.c.shift(-1)==d.c; d['y']=((g.px.shift(-1)-d.px)*32).where(same); d['r']=((d.px-g.px.shift(1))*32).where(g.c.shift(1)==d.c); d['y5']=sum((((g.px.shift(-k)-g.px.shift(-k+1))*32).where(g.c.shift(-k)==g.c.shift(-k+1))).fillna(0) for k in range(1,6))
+m=d.groupby('d')[['D','Dl','f','r','y','y5']].mean(); print(len(m),m.std().round(2).to_dict(),'corr',m.corr().round(2).loc[['D','Dl','f'],['r','y','y5']].to_string())
+for a,b in (('2011','2015'),('2011','2013-06'),('2013-07','2015')):
+    z=m.loc[a:b].dropna(); X=sm.add_constant(pd.DataFrame({k:(z[k]-z[k].mean())/z[k].std() for k in ('D','Dl','f','r')})); 
+    for y in ('y','y5'): f=sm.OLS(z[y],X).fit(cov_type='HAC',cov_kwds={'maxlags':5}); print(a,b,y,'ticks per sd',f.params.round(2).to_dict(),f.tvalues.round(1).to_dict())
+d['x']=d.y-d.y.groupby(d.d).transform('mean'); d['Dx']=d.D-d.D.groupby(d.d).transform('mean'); d['fx']=d.f-d.f.groupby(d.d).transform('mean'); z=d[['x','Dx','fx']].dropna(); f=sm.OLS(z.x,sm.add_constant(z[['Dx','fx']]/z[['Dx','fx']].std())).fit(); print('coupon against coupon',f.params.round(3).to_dict(),f.tvalues.round(1).to_dict())

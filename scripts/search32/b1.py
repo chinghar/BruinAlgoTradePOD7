@@ -1,0 +1,4 @@
+"""First look: cut arm against the full-day arm, and books on the days available."""
+from bpan import *
+F, days = load(37); print("days", len(days), D[days[0]].date(), "to", D[days[-1]].date()); V = arms(); have = np.isfinite(F["D"]) & ok; print("share of universe with cut data", round(float(have[days].sum() / ok[days].sum()), 3)); cc = lambda a, b: round(float(np.corrcoef(a[have & np.isfinite(a) & np.isfinite(b)], b[have & np.isfinite(a) & np.isfinite(b)])[0, 1]), 3); q = {k: z(F[k] / sd) for k in ("D", "Dw", "Db", "Ds", "Df", "Dt")}
+print("correlation with the full-day arm", {k: cc(q[k], z(V["D1"] / sd)) for k in q}, "MTE", cc(q["D"], z(F["mte"])), "rank MTE", cc(q["D"], z(F["mter"])), "CPV", cc(q["D"], z(F["cpv"]))); print("size of parts (std, bp)", {k: round(float(np.nanstd(F[k][have]) * 1e4), 2) for k in q})

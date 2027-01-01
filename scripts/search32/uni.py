@@ -1,0 +1,5 @@
+"""Names to ask for on each day: price at least $4 and 21-day average dollar volume at least $4M the day before (a little wider than the traded universe). Usage: uni.py y0 y1"""
+import sys; import numpy as np, pandas as pd
+RAW = "data/v2/raw"; S = "scratch"; y0, y1 = int(sys.argv[1]), int(sys.argv[2])
+o = pd.concat([pd.read_parquet(f"{RAW}/engine/open_{y}.parquet", columns=["date", "permno", "prc", "dv"]) for y in range(y0 - 1 if y0 > 2004 else y0, y1 + 1)]).drop_duplicates(["date", "permno"]); pv = lambda c: o.pivot(index="date", columns="permno", values=c).astype("float64")
+adv = pv("dv").fillna(0).rolling(21, min_periods=10).mean().shift(); ok = (adv >= 4e6) & (pv("prc").abs().shift() >= 4); d = ok.stack(); d = d[d].index.to_frame(index=False)[["date", "permno"]]; NM = pd.read_parquet(f"{S}/names.parquet"); m = d.merge(NM[["permno", "namedt", "nameendt", "ticker"]], on="permno"); m = m[(m.date >= m.namedt) & (m.date <= m.nameendt) & m.ticker.notna()][["date", "ticker"]].drop_duplicates(); m = m[m.date.dt.year.between(y0, y1)]; m.to_parquet(f"{S}/uni_{y0}_{y1}.parquet"); print(len(m), m.groupby("date").size().describe().round(0).to_dict())

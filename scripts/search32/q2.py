@@ -1,0 +1,8 @@
+"""Are interactions needed? Additive trees (stumps) against full trees, on few physical forces; selectivity; risk weights."""
+from q1 import *
+P = dict(objective="l2", learning_rate=.04, num_leaves=31, min_data_in_leaf=3000, feature_fraction=.3, bagging_fraction=.3, bagging_freq=1, lambda_l2=50, num_threads=6, verbose=-1, max_bin=127); St = {**P, "num_leaves": 2, "learning_rate": .1, "feature_fraction": .5}
+def tr(F, kw, n, lab, m=.6): M = [lgb.train({**kw, "seed": s}, lgb.Dataset(Z.loc[E, F], Z.yd[E]), n) for s in range(2)]; pr = np.mean([q.predict(Z.loc[L, F]) for q in M], 0); rep(lab, m * pr, Z[L]); return M, pr
+ALL = ["b", "gs", "iv", "h5", "h21", "h63", "h252", "s21", "s63", "p_h21", "p_h63", "p_af10", "p_mx5", "af3", "af10", "af40", "aq10", "as10", "last", "mx5", "ad", "ad12", "size", "quake", "nx", "exp", "n", "hs"]
+tr(ALL, St, 800, "all, additive"); five = ["b", "af10", "last", "nx", "ad"]; tr(five, St, 500, "b af10 last nx ad, additive"); tr(five, P, 200, "b af10 last nx ad, trees"); six = ["b", "h5", "h21", "h63", "h252", "p_h21", "iv", "af10", "last", "nx", "exp", "quake", "ad", "n"]; M, pr = tr(six, P, 300, "heat x4, quakes, no size/spread"); tr(six + ["size"], P, 300, "  + size"); tr(six + ["size", "ad12"], P, 300, "  + size, year's return"); tr(six + ["size", "ad12", "s21", "s63", "gs"], P, 300, "  + squares")
+pr = np.load(H / "q1_pred.npy"); z = Z[L]
+for m in (1, .6, .4, .3): o = book(z, m * pr); print("multiplier", m, "net", round(sh(o.net), 2), "full", round(sh(book(z, m * pr, 1, 1).net), 2), "gross", round(sh(o.gross), 2), "n", round(o.n.mean()), "capital return", round(o.net.mean() * 12, 3))

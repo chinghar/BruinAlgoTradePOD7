@@ -1,0 +1,16 @@
+"""The tilt under attack: persistence, links to known traits, net of them, by group, slow part against news part. Wider universe, days pulled so far."""
+from dm1 import *
+def feats(tag):
+    ns, nb, zs, zb = (A[f"{k}{c}{tag}"] for k, c in (("n", 1), ("n", 2), ("z", 1), ("z", 2))); zb = nb - zb; U = ok & (ns >= 20) & (nb >= 20) & np.isfinite(sd); return U, zs / np.maximum(ns, 1) - zb / np.maximum(nb, 1), (nb - ns) / np.maximum(nb + ns, 1), (zs + zb) / np.maximum(ns + nb, 1), ns + nb
+def nz(x, U): y = np.where(U & np.isfinite(x), x, np.nan); y = y - np.nanmean(y, 1, keepdims=True); y = y / np.nanstd(y); return np.nan_to_num(np.clip(y, -4, 4)) * U
+def sh(k, y, U, H=((1, 1), (2, 5), (6, 10), (11, 20), (1, 10))): print(f"   {k:34s}", "  ".join((lambda w, s: "d%d-%d %6.2f (t %5.1f)" % (a, b, w[0] * 100, w[0] / s[0]))(*multi([y], a, b, U, max(1, b // 3 + 1))) for a, b in H), flush=True)
+if __name__ == "__main__":
+    U, tilt, imb, lev, cnt = feats("c"); t_ = nz(tilt, U); print("days", len(days), "stock-days", int(U.sum())); dl = list(days)
+    for k in (1, 2, 5, 10, 20, 40):
+        pr = [(dl[i_], dl[i_ + k]) for i_ in range(len(dl) - k)]; x = np.concatenate([t_[a][U[a] & U[b]] for a, b in pr]); y = np.concatenate([t_[b][U[a] & U[b]] for a, b in pr]); print(f"   autocorrelation, {k} pulled days later (~{np.mean([b - a for a, b in pr]):.0f} trading days): {np.corrcoef(x, y)[0, 1]:.3f}")
+    spr = lev; mom = P["mom"].to_numpy(); r5 = cs - np.vstack([np.zeros((5, N)), cs[:-5]]); r1 = np.nan_to_num(rel_); T_ = {"log size": np.log(cap), "log price": np.log(px), "daily sd": sd, "12-month return": mom, "today's return": r1, "5-day return": r5, "retail imbalance": imb, "mean give-back": lev, "log count": np.log(np.maximum(cnt, 1)), "log dollar volume": np.log(adv)}; Z = {k: nz(v, U) for k, v in T_.items()}; print("   correlation of the tilt with", {k: round(float(np.corrcoef(t_[U], v[U])[0, 1]), 3) for k, v in Z.items()})
+    X_ = np.stack([v[U] for v in Z.values()], 1); b_ = np.linalg.lstsq(X_, t_[U], rcond=None)[0]; e = np.zeros((T, N)); e[U] = t_[U] - X_ @ b_
+    sh("tilt", t_, U); sh("net of all traits", nz(e, U), U); own = np.full((T, N), np.nan)
+    for q_, i_ in enumerate(dl): w = dl[max(0, q_ - 15):q_]; own[i_] = np.nanmean(np.where(U[w], t_[w], np.nan), 0) if len(w) >= 5 else np.nan
+    V_ = U & np.isfinite(own); sh("slow part (mean of past 15 pulls)", nz(np.nan_to_num(own), V_), V_); sh("news part (today minus slow)", nz(t_ - np.nan_to_num(own), V_), V_)
+    md = np.nanmedian(np.where(U, cap, np.nan), 1, keepdims=True); sh("larger half", t_, U & (cap > md)); sh("smaller half", t_, U & (cap <= md)); sh("NYSE", t_, U & (ex != 3)); sh("Nasdaq", t_, U & (ex == 3)); mp = np.nanmedian(np.where(U, px, np.nan), 1, keepdims=True); sh("cheaper half by price", t_, U & (px <= mp)); sh("dearer half by price", t_, U & (px > mp)); rk = pd.DataFrame(np.where(U, tilt, np.nan)).rank(axis=1, pct=True).to_numpy(); f10 = np.vstack([cs[10:] - cs[:-10], np.full((10, N), np.nan)]); f10 = f10 - np.nanmean(np.where(U, f10, np.nan), 1, keepdims=True); print("   ten groups by tilt, 10-day move in % of a daily sd", [round(float(np.nanmean(np.where(U & (rk > q / 10) & (rk <= (q + 1) / 10), f10, np.nan)) * 100), 1) for q in range(10)])

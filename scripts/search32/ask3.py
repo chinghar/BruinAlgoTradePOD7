@@ -1,0 +1,2 @@
+import sys; sys.path[:0] = ["src"]; from netspec.edge import quake_eu as eu; import pandas as pd
+c = eu.ask("select table_name t, column_name c from information_schema.columns where table_schema = 'optionm_europe' and (table_name like '%distri%' or table_name like '%adjust%' or table_name in ('security_price', 'option_history', 'distribution', 'security_name', 'corporate_action')) order by 1, ordinal_position"); print(c.groupby("t").c.apply(list).to_string())

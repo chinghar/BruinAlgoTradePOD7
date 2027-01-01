@@ -81,3 +81,16 @@ reports in `reports_v2/` and data in `data/v2/` (git-ignored). It uses no TNIC, 
 
 Splits: DEV 2000-2014 (all design), VAL 2015-2024 (at most 3 looks; not pristine, since v1 was tested there),
 HOLDOUT 1973-1996 (never opened by us). `reports_v2/final.md` holds the verdict.
+
+## Strategy search (branch `heat-and-quakes`)
+
+Later ideas each have a folder `reports_<name>/` with their rules (`PREREG.md`) and outcome (`RESULTS.md`), and code in
+`scripts/<name>/` and `src/netspec/edge/`. Those that passed or were written up:
+
+| Idea | Outcome | Results | Paper |
+|---|---|---|---|
+| 30, day-night engine abroad | passes its registered bar, fails on price impact | `reports_engine2/` | `paper3/` |
+| 31, closing-auction kicks | passes, edge fading | `reports_kick/` | `paper4/` |
+| 32, heat and quakes in stock options | passes after two data repairs, thin options | `reports_quake/` | `paper5/` |
+
+`reports_search/README.md` lists every idea tried between 31 and 32 and why it was dropped.

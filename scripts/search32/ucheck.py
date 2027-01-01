@@ -1,0 +1,11 @@
+"""Second price source: the stock price stored with each option quote. How often does the chosen venue's price disagree? No option return is read here."""
+import sys; sys.path[:0] = ["src", "scripts/quake"]; import numpy as np, pandas as pd; from concurrent.futures import ThreadPoolExecutor; from netspec.edge import quake_eu as eu
+p = eu.RAW.parent / "quake_panels/eu_underlying.parquet"
+if not p.exists():
+    def one(f): x = pd.read_parquet(f, columns=["s", "x", "u"]); g = x.groupby(["s", "x"]).u.agg(["median", "size"]).reset_index(); g["date"] = pd.Timestamp(f.stem); return g
+    with ThreadPoolExecutor(6) as ex: U = pd.concat(ex.map(one, sorted(eu.RAW.glob("2*.parquet"))), ignore_index=True)
+    U.rename(columns={"median": "u", "size": "n"}).to_parquet(p, index=False)
+U = pd.read_parquet(p); u = U.sort_values("n").drop_duplicates(["s", "date"], keep="last")[["s", "date", "u", "x"]]; print("stock-days with option price", len(u), "names", u.s.nunique())
+P = pd.concat([eu.stocks(y) for y in range(2004, 2024)]).drop_duplicates(["s", "date"]); m = u.merge(P[["s", "date", "px", "r"]], on=["s", "date"], how="left"); m["gap"] = np.log(m.px / m.u); m["y"] = m.date.dt.year; print("no stock row", m.px.isna().mean().round(4)); scale = m.groupby(["s", "y"]).gap.transform("median"); m["off"] = (m.gap - scale).abs()
+print("venue scale off (median gap of the stock-year beyond 5%):", (m.groupby(["s", "y"]).gap.median().abs() > .05).mean().round(4)); print("share of stock-days off by more than 3%, 10%, 50% against the stock-year's median gap"); print(m.groupby("y").off.agg(n="size", o3=lambda x: (x > .03).mean(), o10=lambda x: (x > .1).mean(), o50=lambda x: (x > .5).mean()).round(4).to_string())
+m = m.sort_values(["s", "date"]); g = m.groupby("s"); m["du"] = np.log(m.u / g.u.shift()); m["dp"] = np.log(m.px / g.px.shift()); near = (m.date - g.date.shift()).dt.days <= 5; c = m[near & m.du.notna() & m.dp.notna()]; bad = (c.du - c.dp).abs() > .1; print("daily moves that disagree by more than 10%:", int(bad.sum()), "of", len(c), "names", c[bad].s.nunique()); print("among them larger in stock file / larger in option file", int((c[bad].dp.abs() > c[bad].du.abs()).sum()), int((c[bad].dp.abs() < c[bad].du.abs()).sum())); print(c[bad].groupby(["s", "y"]).size().sort_values(ascending=False).head(15).to_string())

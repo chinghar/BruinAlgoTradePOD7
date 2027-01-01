@@ -1,0 +1,5 @@
+"""Where does the full-day arm's forecast come from: the last 20 minutes, or the prints with special conditions?"""
+from b2 import *
+F, days = load(37); H, _ = load(39); V = arms(); U = ok & np.isfinite(F["D"]) & np.isfinite(H["D"]) & np.isfinite(V["D3"]); U[~np.isin(np.arange(T), days)] = False; print("days", len(days))
+c = lambda x: np.clip(x / sd, -1.5, 1.5); M = {"cut15:40": z(c(F["D"])), "to 16:00": z(c(H["D"])), "last20min": z(c(H["D"] - F["D"])), "IID D3": z(c(V["D3"])), "IID-clean": z(c(V["D3"]) - c(H["D"])), "IID D1": z(c(V["D1"])), "D1-D3": z(c(V["D1"]) - c(V["D3"]))}
+scan(M, U); k = list(M); print(pd.DataFrame(np.corrcoef(np.stack([M[q][U] for q in k])), k).round(2).to_string(header=False)); print("std in bp", {q: round(float(np.nanstd(x[U]) * 1e4), 1) for q, x in {"cut": F["D"], "16:00": H["D"], "IID D3": V["D3"], "IID-clean": V["D3"] - H["D"]}.items()}); x = (V["D3"] - H["D"])[U]; print("quantiles of IID-clean, bp", np.round(np.quantile(x, [.01, .05, .25, .5, .75, .95, .99]) * 1e4, 1))

@@ -1,0 +1,3 @@
+from wide import *
+U = ok & (yr >= 2005)[:, None] & np.isfinite(V["D3"]); print("names a day", {y: int(ok[yr == y].sum(1).mean()) for y in range(2005, 2013)}, "with arm", int(U.sum() / (yr >= 2005).sum())); x = np.where(U, V["D3"] / sd, 0); x = np.clip(x, *np.percentile(x[U], [.5, 99.5]))
+for lab, m in (("$5-10M", (adv < 1e7)), ("$10-25M", (adv >= 1e7) & (adv < 2.5e7)), ("$25M and up, $10 and up", (adv >= 2.5e7) & (px >= 10)), ("price $5-10", px < 10)): v = U & m; print(f"{lab:26s} n/day {v.sum() / 2014:6.0f} std {x[v].std():.4f} daily sd {np.nanmedian(sd[v]):.4f}", "  ".join("to d%d %.2f±%.2f" % (h, *beta(x, 1, h, v)) for h in (1, 5, 10, 20)), flush=True)

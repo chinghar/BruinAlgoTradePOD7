@@ -1,0 +1,4 @@
+import sys; sys.path[:0] = ["src"]; from netspec.edge import quake_eu as eu; import pandas as pd
+print(eu.ask("select * from optionm_europe.security where securityid = 504012").T.to_string())
+print(eu.ask("select p.exchange, p.currency, count(*) n, min(p.date) a, max(p.date) b, min(p.closeprice) lo, max(p.closeprice) hi, percentile_cont(0.5) within group (order by p.closeprice) med, percentile_cont(.5) within group (order by p.volume) vol from optionm_europe.security_price p where p.securityid = 504012 and p.date between '2017-01-01' and '2017-12-31' group by 1, 2").to_string())
+print(eu.ask("select p.date, p.exchange, p.currency, p.closeprice, p.totalreturn, p.adjustmentfactor, p.volume from optionm_europe.security_price p where p.securityid = 504012 and p.date between '2017-09-14' and '2017-09-26' order by 1, 2").to_string())

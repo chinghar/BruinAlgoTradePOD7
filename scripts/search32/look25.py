@@ -1,0 +1,3 @@
+import pandas as pd
+R = "data/v2/raw/"; l = pd.read_parquet(R + "vol/link.parquet"); print("link", l.columns.tolist(), len(l), l.select_dtypes("datetime").max().to_dict()); i = pd.read_parquet(R + "ibes/ibcrsphist.parquet"); print("ibes link", i.columns.tolist(), i.edate.max(), i.sdate.max()); a = pd.read_parquet(R + "ibes/actu_1997_2024.parquet"); print(a.columns.tolist(), len(a), a.anndats.max()); print(a.tail(3).to_string())
+for f in ("crsp_2025", "crsp_2026", "crsp_others_2025"): d = pd.read_parquet(R + f"kick/{f}.parquet"); print(f, d.columns.tolist(), d.date.min(), d.date.max(), d.permno.nunique())

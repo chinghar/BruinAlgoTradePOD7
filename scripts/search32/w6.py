@@ -1,0 +1,9 @@
+"""First look at the final arm data: closing law by time scale on every day pulled so far, with the clock centre and the last 20 minutes."""
+from w3 import *
+def rd2(f): return rd(f)
+G, days = grid("arm", ("n", "p", "v", "vw", "a1", "a5", "a30", "tw", "last", "n2", "p2", "v2", "vw2")); z0 = lambda c: np.nan_to_num(G[c]); DD = np.log(G["p"] / G["vw"]); nf, vf = G["n"] + z0("n2"), G["v"] + z0("v2"); full = np.log(((G["n"] * G["p"] + z0("n2") * z0("p2")) / nf) / ((G["v"] * G["vw"] + z0("v2") * z0("vw2")) / vf)); last = np.where(G["last"] > 0, G["last"], G["vw"])
+if __name__ == "__main__":
+    U = ok & np.isfinite(DD) & np.isfinite(V["D3"]) & np.isfinite(last); print("days", len(days), dict(pd.Series(yr[days]).value_counts().sort_index()), "stock-days", int(U.sum()))
+    X = {"daily file, no auctions": V["D3"], "daily file with close": V["D1"], "ordinary trades to 16:00": full, "arm to 15:40": DD, "inside a minute": G["a1"], "1-5 min": G["a5"] - G["a1"], "5-30 min": G["a30"] - G["a5"], "over 30 min": DD - G["a30"], "clock over crowd": np.log(G["tw"] / G["p"]), "pull (mass over last)": np.log(G["vw"] / last)}; C = {k: clip(x, U) for k, x in X.items()}; lag = lambda h: max(1, h // 5 + 1) if len(days) < 1500 else h + 4
+    for k, x in C.items(): print(f"{k:26s} std {x[U].std():.4f}", "  ".join((lambda w, s: "to d%d %6.3f±%.3f (%5.2f, t %4.1f)" % (h, w[0], s[0], w[0] * x[U].std() * 100, w[0] / s[0]))(*multi([x], 1, h, U, lag(h))) for h in (1, 5, 10)), flush=True)
+    for h in (1, 5, 10): w, s = multi([C[k] for k in ("inside a minute", "1-5 min", "5-30 min", "over 30 min", "clock over crowd", "pull (mass over last)")], 1, h, U, lag(h)); print(f"together, to day {h}: " + "  ".join(f"{k} {a:.2f}±{b:.2f}" for k, a, b in zip(("minute", "1-5", "5-30", "over 30", "clock", "pull"), w, s)), flush=True)

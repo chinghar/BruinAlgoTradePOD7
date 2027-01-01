@@ -1,0 +1,4 @@
+import sys; sys.path[:0] = ["src"]; from netspec.edge import quake_eu as eu; import pandas as pd
+print(eu.ask("select table_name from information_schema.tables where table_schema = 'optionm_europe' and table_name not like '%\\_20%' order by 1").table_name.tolist())
+for s, a, b in ((707213, "2007-05-03", "2007-05-10"), (501879, "2007-05-02", "2007-05-10"), (504052, "2006-05-18", "2006-05-24"), (707228, "2007-05-04", "2007-05-10"), (508027, "2021-09-17", "2021-09-23"), (750136, "2020-10-26", "2020-10-29"), (765111, "2020-10-29", "2020-11-03"), (503573, "2007-11-20", "2007-11-23")):
+    print(s); print(eu.ask(f"select p.date, p.exchange x, p.currency c, p.closeprice::real px, p.totalreturn::real r, p.adjustmentfactor::real af, p.adjustmentfactor2::real af2, p.volume::float8 v from optionm_europe.security_price p where p.securityid = {s} and p.date between '{a}' and '{b}' and p.volume > 0 order by 2, 1").head(10).to_string())

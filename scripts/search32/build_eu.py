@@ -1,0 +1,1 @@
+import sys, time; sys.path[:0]=["src","scripts/quake"]; import run2; t=time.time(); n=sys.argv[1]; Z=run2.MAKE[n](); Z=Z[(Z.fri>run2.B) if n.endswith("test") else (Z.fri<=run2.B)]; Z.to_parquet(run2.KEEP/f"{n}.parquet",index=False); print(n,len(Z),"names",Z.permno.nunique(),"y>5:",int((Z.y>5).sum()),"max",round(float(Z.y.max()),1),round(time.time()-t),"s",flush=True)

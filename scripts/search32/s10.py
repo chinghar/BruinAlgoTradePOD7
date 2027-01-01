@@ -1,0 +1,8 @@
+"""Peers in the slip law: the peers' move times this stock's clock distance, and the peers' own distance. Neutral later returns."""
+from s8 import *
+from net import pmean
+mv = np.clip(day / sdd, -6, 6); mv = np.where(w_, mv - mean(mv), 0); pr = np.stack([pmean(mv[i], t, w_[i]) for i, t in enumerate(days)]); pd_ = np.stack([pmean(d60[i], t, w_[i]) for i, t in enumerate(days)]); okp = np.isfinite(pr); pr, pd_ = np.nan_to_num(pr), np.where(okp, pd_, d60); V_ = U.copy(); V_[days] &= okp; com = np.where(w_, np.clip(day / sdd, -6, 6), 0) - own; dd = d60 - mean(d60); H_ = ((1, 1), (2, 5), (6, 10), (1, 5), (1, 10))
+if __name__ == "__main__":
+    print("days", len(days), "correlation of peer move with common part", np.corrcoef(pr[w_ & okp], com[w_ & okp])[0, 1].round(2), " with own", np.corrcoef(pr[w_ & okp], own[w_ & okp])[0, 1].round(2))
+    go({"own x D": own * d60, "own": own, "common x D": com * dd}, hs=H_, u=V_); go({"own x D": own * d60, "own": own, "common x D": com * dd, "peer x D": pr * dd, "peer": pr}, hs=H_, u=V_); go({"own x D": own * d60, "own": own, "common x D": com * dd, "peer x D": pr * dd, "peer": pr, "peer x peers' D": pr * (pd_ - mean(pd_)), "own x peers' D": own * (pd_ - mean(pd_))}, hs=((1, 1), (1, 5), (1, 10)), u=V_)
+    tr = {"few trades": -zs(np.log(np.maximum(n.sum(2), 1))), "small": -zs(np.log(cap[days])), "low volume": -zs(np.log(adv[days])), "calm": -zs(np.log(sdd))}; go({"common x logD": com * zs(np.log(np.maximum(d60, 1e-4))), **{f"common x {k}": com * q for k, q in tr.items()}, "own x logD": own * zs(np.log(np.maximum(d60, 1e-4))), "own": own}, hs=((1, 1), (1, 5), (1, 10)), u=V_)

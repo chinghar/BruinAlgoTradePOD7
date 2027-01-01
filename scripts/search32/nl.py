@@ -1,0 +1,7 @@
+"""Shape of the torque response and of its accumulation. Daily files without auctions (trades to 16:00), 2005-2012."""
+from dpan import *
+V = arms(); a = np.where(ok, np.clip(V["D3"] / sd, -3, 3), np.nan); a = a - np.nanmedian(a, 1, keepdims=True); U = ok & (yr >= 2005)[:, None] & np.isfinite(a); rk = pd.DataFrame(np.where(U, a, np.nan)).rank(axis=1, pct=True).to_numpy()
+ret10 = np.full((T, N), np.nan); ret10[:-10] = cs[10:] - cs[:-10]; ret1 = np.full((T, N), np.nan); ret1[:-1] = cs[1:] - cs[:-1]; B = np.linspace(0, 1, 21); cell = lambda y, lo, hi: round(float(np.nanmean(np.where(U & (rk > lo) & (rk <= hi), y, np.nan)) * 100), 1)
+print("20 groups by arm, next day, % of a daily sd", [cell(ret1, x, y) for x, y in zip(B, B[1:])]); print("20 groups by arm, 10 days             ", [cell(ret10, x, y) for x, y in zip(B, B[1:])]); print("arm at group edges, sd", np.round(np.nanquantile(a[U], [.05, .1, .25, .5, .75, .9, .95]), 3))
+F = {"linear, clip 1.5": np.clip(a, -1.5, 1.5), "clip .3": np.clip(a, -.3, .3), "clip .15": np.clip(a, -.15, .15), "sign": np.sign(a), "positive part, clip 1.5": np.clip(a, 0, 1.5), "negative part, clip 1.5": np.clip(a, -1.5, 0), "positive part, clip .3": np.clip(a, 0, .3), "negative part, clip .3": np.clip(a, -.3, 0), "rank": rk - .5}
+for k, x in F.items(): q = z(x); print(f"{k:26s} d1 {'%5.2f (%4.1f)' % slope(q, 1, 1, U)}  d2-10 {'%5.2f (%4.1f)' % slope(q, 2, 10, U)} |", line(trade(target(decay(q, 10)), "close")), flush=True)
