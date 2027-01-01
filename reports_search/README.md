@@ -81,3 +81,21 @@ Official closes of eight national indices go back to 1988 or earlier, Brussels t
 - The sign of the one-way coupling was first coded the wrong way round and turned after the result was seen. Both tries count.
 - Roughly 500 signal variants were looked at. Add them to the 1,570 counted so far.
 - Not screened: single-stock futures (thin), swap futures (from 2009), and anything around bond auctions (the calendar needs outside data).
+
+# After the futures round: seven more screens (2027-01-01, afternoon)
+
+First a check of which WRDS libraries this login can really read. Then one cheap test for each market or data source not used before. **Nothing qualified, no frozen test was run.** Scripts: `cc1` to `cc4`, `cd1`, `tr1`, `tr2`, `wl0` to `wl2`, `fxp`, `mc1`, `mc2`, `es0`, `es1`, `inv`, `inv2`.
+
+| Source and idea | Years | What was found | Outcome |
+|---|---|---|---|
+| Coins, 8-hour bars: learner on prices, volumes, spot gap and funding | 2020-2022 | 2.2 to 2.7 net when held three to seven days and entered 8 hours late; 1.2 to 1.9 in the halves of 2022. It lives on effects that are known: funding carry, breakouts at 90-day highs, size | No new law in it |
+| Funding as a feedback controller with a dead band: every coin inside the band pays the same 0.01%, whatever its gap to spot | 2020-2022 | The hidden gap seems to push the price (price part positive in 11 of 12 versions, zero in one) | At best 0.2 net |
+| Trapped crowd: crowded positions push the price only when the crowd is losing | 2020-2022 | The price part of carry is 1.1 to 1.3 where the crowd loses and -0.3 to -1.2 where it wins | At best 1.6 net, most of it from late 2020 |
+| Pressure behind a wall: stocks locked at the daily price limit in Taiwan, Korea and China hide part of their shock; does it reach network neighbours? | 1995-2012 | No. Free stocks with locked neighbours move against them in Korea and China, not in Taiwan | Korea 0.5 net on few days, the others below 0 |
+| Nine currencies, learner | 1986-2012 | At most 0.4 net | Closed |
+| US Treasuries, learner, in excess of the short rate | 1982-2012 | 0.7 to 0.8 net, about the same as holding them (0.4 to 0.7) | Closed |
+| Short sellers as a bundle of fibres: when one short goes wrong, the load moves to the others (European register of short positions by holder) | 2013-2017 | The mechanism exists: other shorts up 10%, this one is cut by about 1% of its size in 20 days (t -2.6) | No price effect (t below 1.1) |
+
+Two mistakes were caught on the way and are worth remembering. Empty time blocks counted as data gave t-values of 6 and more for extreme funding; counted properly nothing steady was left. And a market average that includes the locked stocks made their neighbours look weak; against free stocks only, the effect in Taiwan was gone and the other two were smaller.
+
+Not read in this search: coin prices after 2022, the short register after 2017 (only its row counts), and Asian prices, currencies and Treasuries after 2012. About 330 variants were looked at, which brings the count to about 2,400.
