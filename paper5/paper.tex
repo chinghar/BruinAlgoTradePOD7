@@ -1,0 +1,367 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{Heat and Quakes\\
+\large How Long Stock Options Remember a Shock, Measured on Two Continents and Traded After Costs}
+\author{[Authors to fill]}
+\date{Draft, 1 January 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We describe the motion of a stock as two kinds of energy. Heat is its usual daily movement, which relaxes slowly and flows between similar companies. Quakes are rare large moves that release strain at once. A
+law with six terms turns this picture into an expected return for every one-to-two-month straddle. Its constants are fitted on options of US common stocks alone. We then apply them, unchanged, to options the law has never seen: European
+stocks, and US funds, foreign shares and property trusts. After a shock, options price future volatility 6.5\% too high. The excess fades with a time constant of 17 trading days. One curve fits the returns of straddles by days since
+the shock in three markets and two periods. A long-short book of hedged straddles on the new securities earns a net Sharpe ratio of 2.35 in 2013--2024, or 1.63 after correction for autocorrelation, with an alpha $t$-statistic of 6.1. At
+doubled trading costs it still earns 1.9\% a year. One run on held-back data, January to August 2025, gave 1.37. Five facts limit the result. An earlier version failed its test. The test of this version had to be repeated twice after we found wrong stock
+prices in the European data. The Sharpe ratio falls by more than half where options are liquid, and the book holds only about \$10 million. The held-back profit rests on one month. And others have already shown that options are too expensive after large moves;
+new here are the law, the curve and the transfer.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A stock that has just jumped looks dangerous, and its options become expensive. How long should they stay expensive? If the jump has heated the stock, it will keep moving, and the high price is right. If the jump has only released
+strain that had built up, the stock is no hotter than before, and the price is too high.
+
+Physics separates the two cases. A hot body cools slowly and warms its neighbours. A fault that breaks gives off its energy at once and is quiet again. We treat each stock as both: as a body with heat and as a fault with quakes. Options are
+then thermometers that somebody has to read, and they can be read wrongly. The idea grew out of an earlier study in this project, in which heat spreads through a network of similar stocks.
+
+The picture gives a law with few constants, so it can be tested in a way that most trading rules cannot. We fit the constants on the options of US common stocks only. Then we apply the same numbers to securities that taught the law
+nothing: stocks in Europe, and exchange-traded funds, foreign shares and property trusts in the United States.
+
+We find three things.
+\begin{itemize}[nosep]
+\item After a shock, options price the coming volatility 6.5\% too high. This excess fades with a time constant of 17 trading days. The return of straddles by days since the shock follows one curve in US stocks, in Europe and in US funds, before and after 2013 (Figure~\ref{fig:cooling}).
+\item The constants travel. With numbers learned on US stocks, a book of hedged straddles on the new securities earns a net Sharpe ratio of 2.35 in 2013--2024 and stays above zero at doubled costs (Table~\ref{tab:main}).
+\item The weak point is trading, not statistics. Much of the profit sits in options that trade rarely.
+\end{itemize}
+
+We also report what went wrong, because it changes how far the result can be trusted: a first version that failed, and two errors in the European stock prices that we found only after the test had been run (Section~\ref{sec:wrong}).
+
+\section{Related work}
+\label{sec:related}
+
+That options overreact is an old finding \citep{stein1989}. Close to our work, \citet{cw2023} show that options on stocks with extreme daily moves in either direction earn lower hedged returns afterwards, and explain it by buyers whose attention is caught. \citet{yan2022} finds
+that straddles on stocks whose volatility has risen sharply earn 5.3\% a month less than straddles on stocks whose volatility has fallen sharply. \citet{bw2026} study jumps in implied volatility and find high returns from selling options after them. The direction of our effect after a shock is therefore known.
+
+\citet{gs2009} sort options by the gap between past and implied volatility. Our energy budget is a relative of their gap, and their measure is one of the two rivals the law has to beat. \citet{gxz2018} study straddles before earnings reports.
+
+In physics, \citet{lm2003} and \citet{petersen2010} show that large moves of markets and stocks are followed by aftershocks whose number falls as in Omori's law for earthquakes. The second paper suggests a use in option pricing but does not test it.
+\citet{km2018} study index options minute by minute after jumps. Implied volatility adjusts slowly there, but the error does not pay for the trading costs.
+
+We searched for studies that measure the error of single-stock options day by day after a shock, that compare this curve between continents, or that carry a law fitted on US options to European ones without refitting. We found none. This is a statement about our search, not a proof.
+
+\section{The law}
+\label{sec:law}
+
+\paragraph{Heat.} The heat of a stock over the last $n$ days is its mean absolute daily return, scaled to a yearly volatility. Days with earnings reports are left out. We write $h_{n}$ for its logarithm, with $n$ of 21, 63 and 252 days. Absolute returns are used instead of squares because a single large move then counts
+little. The heat expected until expiry, $h$, is a regression of the logarithm of realised volatility on the three values and on the average heat of companies with similar products over 21 and 63 days \citep{hp2016}. No option price enters here. Where no such network exists, in Europe and for most of the other US securities, a stock's own heat takes its place.
+
+\paragraph{Energy budget.} Over the $n$ days until expiry the stock will spend heat on ordinary days and, if an earnings report is due ($d=1$), one quake of the stock's usual size $q$. A report uses up one and a half ordinary days. With $v$ for the volatility implied by the option price of the day before, the budget is
+\begin{equation}
+b = \frac{1}{2}\ln\frac{(n-1.5\,d)\,e^{2h}+d\,(q\,e^{h_{252}})^{2}}{n}-\ln v .
+\end{equation}
+It is positive when the option is priced below the energy the stock is expected to spend.
+
+\paragraph{Shocks.} A day on which the stock moves more than three daily standard deviations against the market adds the excess to a memory $m$, which fades with a time constant of ten days. The force $s$ is the logarithm of $1+m$, at most 1.5.
+
+\paragraph{Forecast.} The expected return of a straddle against the average of its group on that day is
+\begin{equation}
+f = \beta_{1}\,b+\beta_{2}\,s+\beta_{3}\,d+\beta_{4}\,c+\beta_{5}\,l+\beta_{6}\,a ,
+\end{equation}
+where $c$ marks stocks with no report due within 60 days, $l$ is the fall of the stock over the past month, if it fell, and $a$ is the absolute size of its change over the past year. The budget is cut at $-0.8$ and 0.25, the fall at 0.4 and $a$ at 1. Each term is taken against the average of the group on that day. The six constants are fitted each January on US common stocks over the eight years before (Table~\ref{tab:coef}).
+
+\begin{table}[ht]
+\centering
+\caption{Constants of the law, fitted on US common stocks only}
+\label{tab:coef}
+\begin{tabular}{lrrrr}
+\toprule
+ & 2013 & 2018 & 2024 & 2025 \\
+\midrule
+Energy budget & 0.206 & 0.194 & 0.134 & 0.127 \\
+Shock memory & $-0.059$ & $-0.056$ & $-0.053$ & $-0.049$ \\
+Report due & 0.011 & 0.009 & 0.011 & 0.018 \\
+No report due & $-0.010$ & $-0.014$ & $-0.005$ & 0.001 \\
+Fall of the past month & 0.266 & 0.283 & 0.074 & 0.036 \\
+Distance in the past year & 0.089 & 0.054 & 0.034 & 0.034 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Trade.} On every day after the first of a monthly cycle we look at the straddle that expires with the monthly expiry after the next one, at the strike nearest to the stock price. It is bought where the forecast is above the average and sold where it is below, and held until expiry, 17 to 43 trading days later. The stock
+hedge is set at the close and moved only when delta has drifted by more than 0.4. The size of a position is the forecast, times 0.8, less the expected cost. No position is larger than 5\% of its side, and the larger side is scaled down to the smaller. A day with few chances stays mostly in cash. Each side holds at most one dollar of premium against
+3.5 dollars of capital. The signal uses option prices of the day before the trade.
+
+\paragraph{Costs.} We charge half of the quoted half-spread on the straddle and 5 basis points on every dollar of stock traded. Studies of option trades find that patient traders pay clearly less than the quoted spread \citep{mp2020}. We also show the full half-spread, and doubled costs: the full half-spread and 10 basis points.
+
+\section{Data}
+\label{sec:data}
+
+US options are end-of-day quotes from OptionMetrics, US stock prices come from CRSP, report dates from I/B/E/S. The teachers are 3,782 US common stocks with 2.9 million straddles in the test years alone. The new securities are 951 stocks from Europe, with closing quotes built from ticks by OptionMetrics Europe until February 2023, and 1,966 US
+securities that are not common stocks of US companies, until December 2024. Stock prices for Europe come from Compustat Global. A straddle needs a half-spread of at most 12.5\% of its price, and a US stock a price of at least \$10. Report dates are known for about half of the other US securities and for no European stock. In Europe the two forces on reports are therefore the same for all stocks and drop out.
+
+\section{Protocol, and what went wrong}
+\label{sec:wrong}
+
+Rules, costs and the bar were written down before the data of the test years were pulled. The bar: a net Sharpe ratio of at least 1, also after correction for autocorrelation \citep{lo2002}; an alpha $t$-statistic of at least 2 against five factors \citep{ff2015}, momentum, short-term reversal and the average straddle, with the errors of \citet{nw1987}; gains in both halves and at
+doubled costs; a better result than two rivals built from known predictors; and a Deflated Sharpe Ratio of at least 0.95 \citep{blp2014} with a count of 1,500 strategies and versions tried in this project.
+
+\paragraph{Version 1 failed.} The first version traded straddles of the nearest expiry on US common stocks. In 2013--2024 it reached a net Sharpe ratio of 1.51 with an alpha $t$-statistic of 4.6, but it lost 0.4\% a year at doubled costs. We had promised not to try again on those stocks and years, so the second version was judged on securities the law had never seen.
+It uses the longer expiry, which costs less to trade, and sizes that follow the edge. Both choices were made on 1998--2012.
+
+\paragraph{Two errors in the European prices.} The first test run of version 2 showed a return of 111\% in 2017. We traced 90 points of it to one Austrian stock, whose price series in OptionMetrics Europe mixes euros and Czech crowns. Share splits that the file does not adjust added smaller errors. We then wrote down a repair, took all European stock prices from Compustat Global, and
+ran the test again: the net Sharpe ratio was 2.54. Before writing this paper we compared every European price path with the stock price stored with the options and found a second error, a share matched to a line of stock that never moved. Now every match has to agree with the options' own stock price. The third run is the one we report. Its Sharpe ratio is lower than
+in both earlier runs. We rebuilt 400 random straddles of the final run from the raw files with separate code; 399 agree.
+
+\paragraph{What is left.} After the repairs, stock prices and options agree. The call less the put differs from the stock price less the strike by more than 5\% of the stock price for 0.19\% of the European straddles and 0.08\% of the others, on one day in ten. For 0.30\% of the European straddles the path of the stock still differs from the options by more than 3\% without a known split. These brought 0.7 of the 132 gross points from Europe.
+
+\paragraph{Held-back data.} After the pass of the second run we applied the rule once to all US securities for the expiries of January to August 2025. No European data enter here, so the last repair does not touch this result. The first printout also scored the expiry of September 2025, which we had not registered. It was a gain of 2.0\%. We removed it and report the eight registered expiries.
+
+\section{How options cool}
+\label{sec:cool}
+
+Figure~\ref{fig:cooling} shows the main finding. On the day after a shock, a straddle on the stock is worth about 6\% less than its price, measured against the average straddle. The error shrinks day by day and is gone after about 35 trading days. We fit one exponential curve to all three markets and both periods. It has a depth of 8.3\%, a time constant of 26 (standard error 4) trading days and a level of 2.2\%.
+It fits all 66 points with a chi-square of 41 on 63 degrees of freedom. The three markets do not differ significantly in their time constants, before 2013 or after. The size of the error also grows with the size of the shock.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_cooling.pdf}
+\caption{Error of straddle prices after a day with a move of more than four standard deviations, in three markets and two periods. Left: return of straddles against the average of their group on the day. Right: implied volatility less the volatility that followed, each against stocks with the same yearly heat. Bars show one standard error. Lines: one exponential curve fitted to all 66 points.}
+\label{fig:cooling}
+\end{figure}
+
+The right panel shows why. Options price the coming volatility 6.5\% (0.2) too high right after the shock, compared with stocks of the same yearly heat. This excess falls with a time constant of 17 (1.7) trading days to a level of zero. Omori's law, a slower decay, fits about as well. The data cannot tell the two shapes apart.
+
+The response to the shock memory says the same (Table~\ref{tab:claims}). Once the heat of the last months is known, a shock predicts less volatility, not more: its energy has been released. Options price it as if it stayed.
+
+\begin{table}[ht]
+\centering
+\caption{Four claims about the law, written down before each test. Coefficients with $t$-statistics}
+\label{tab:claims}
+\begin{tabular}{lrrl}
+\toprule
+ & US stocks & New securities & Outcome \\
+\midrule
+Opposite halves: change in heat & 0.052 (5.4) & 0.032 (2.2) & \\
+Opposite halves: change in squares & $-0.048$ ($-6.4$) & $-0.031$ ($-2.7$) & just holds \\
+Release: shock memory, priced & 0.026 (4.7) & 0.048 (12.8) & \\
+Release: shock memory, realised & $-0.052$ ($-9.8$) & $-0.031$ ($-5.0$) & holds \\
+Cooling: days 4 and 5, \% & $-6.2$ ($-11.5$) & $-4.8$ ($-9.8$) & \\
+Cooling: days 11 to 21, \% & $-2.6$ ($-6.1$) & $-2.3$ ($-5.2$) & holds \\
+Calm: no shock in 250 days, \% & 1.4 (4.7) & 0.3 (1.3) & too weak \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize US stocks: version 1, nearest expiry. New securities: version 2, second expiry. Both 2013--2024.
+\end{table}
+
+On the new securities, release and cooling hold clearly. The first claim only just holds and needs two cautions. It says that a rise in heat is priced too low while a rise in squared returns is priced too high, so that the two cancel in the usual measure of volatility. Together the new securities confirm it, but only because of Europe (0.077 and $-0.091$). The US funds and foreign
+shares show nothing of it. And it depends on the last repair of the data: in the run before it, the two coefficients were only 0.020 and $-0.019$, and neither was significant. We therefore count it as shown for US stocks and as open for the rest. The fourth claim, that options are too cheap after a long calm, has the right sign but is too weak to count.
+
+\section{Results of the trade}
+\label{sec:results}
+
+Every line of the bar is met (Table~\ref{tab:main}). On all capital in use the return is 7.5\% a year at a volatility of 3.2\%. The book gains in every year, but only 1.7\% in 2023 and 0.8\% in 2024; the European data end in February 2023 (Figure~\ref{fig:growth}). The stock market and the average straddle explain almost nothing of the return. Sold straddles earn 19.2\% a year before costs and bought ones 7.2\%.
+
+\begin{table}[ht]
+\centering
+\caption{Outcome after costs, for the new securities in 2013--2024 and for all US securities in January to August 2025}
+\label{tab:main}
+\begin{tabular}{lrrrr}
+\toprule
+ & Needed & First run, & Final run & Held back \\
+ & & wrong prices & & 2025 \\
+\midrule
+Net Sharpe ratio & 1 & 2.42 & 2.35 & 1.37 \\
+Same, corrected for autocorrelation & 1 & 1.32 & 1.63 & \\
+Alpha, $t$-statistic & 2 & 5.95 & 6.13 & \\
+Net return, first half, \% a year & $>0$ & 47.0 & 20.4 & \\
+Net return, second half, \% a year & $>0$ & 15.2 & 9.6 & \\
+Doubled costs: net return, \% a year & $>0$ & 3.1 & 1.9 & 0.6 \\
+Deflated Sharpe Ratio & 0.95 & 1.000 & 1.000 & \\
+Europe alone: net Sharpe ratio & $>0$ & 2.16 & 2.65 & \\
+US others alone: net Sharpe ratio & $>0$ & 1.50 & 1.50 & 0.88 \\
+Plain rival: net Sharpe ratio & below & 1.49 & 0.25 & \\
+Known rival: net Sharpe ratio & below & 1.33 & 0.34 & $-1.15$ \\
+\midrule
+Full half-spread: net Sharpe ratio & & 1.30 & 1.31 & 0.41 \\
+Doubled costs: net Sharpe ratio & & 0.76 & 0.93 & 0.16 \\
+Net return, \% a year & & 31.1 & 15.0 & 13.7 \\
+Volatility, \% a year & & 12.9 & 6.4 & 10.0 \\
+Largest loss from a peak, \% & & $-6.3$ & $-5.5$ & $-2.7$ \\
+Names traded a day & & 93 & 90 & 181 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize Returns on the capital of one cycle. Two cycles are open at the same time, so returns on all capital in use are half as large; Sharpe ratios do not change. Needed for the held-back run: a return above zero and a net Sharpe ratio of at least 0.5.
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_growth.pdf}
+\caption{Sum of net returns on the new securities at three levels of cost, and the first run with the wrong European prices.}
+\label{fig:growth}
+\end{figure}
+
+The plain rival, the gap between yearly and implied volatility, reaches 0.25. The known rival, with all gaps and past returns as predictors, reaches 0.34. Neither comes near the law. US common stocks, the teachers, give a net Sharpe ratio of 2.31 under the same rule in 2013--2024. They had been used in version 1, so this is a second look and decides nothing.
+
+The held-back run passes its two lines. It is thin evidence: eight expiries, of which February 2025 alone brought 7.4 of the 9.1 points, and almost nothing is left at doubled costs.
+
+\section{Attempts to break it}
+\label{sec:attacks}
+
+Table~\ref{tab:attacks} shows the attacks. The budget, the shock memory and the distance in the past year all matter: without any one of them the Sharpe ratio falls clearly. The two terms on reports add nothing (2.55 without them). The shock memory alone earns nothing after costs (0.24). The profit is therefore not the known effect of large moves alone. One more day of delay changes little, so the profit does not come from misread prices of a single day. With forecasts dealt at random the book only pays its costs.
+
+\begin{table}[ht]
+\centering
+\caption{Net Sharpe ratio of the final run under changes}
+\label{tab:attacks}
+\begin{tabular}{lrrr}
+\toprule
+ & Costs as & Full half- & Doubled \\
+ & assumed & spread & costs \\
+\midrule
+As tested & 2.35 & 1.31 & 0.93 \\
+Without the energy budget & 1.21 & 0.74 & 0.44 \\
+Without the shock memory & 1.72 & 0.74 & 0.49 \\
+Without the distance in the past year & 1.70 & 0.76 & 0.43 \\
+One more day of delay & 2.28 & 1.24 & 0.86 \\
+Commission of \$1.30 a straddle & 2.04 & 1.17 & 0.80 \\
+No dividend before expiry & 2.13 & 1.02 & 0.67 \\
+Without the ten best names & 2.17 & 1.08 & 0.70 \\
+No shock in the past 21 days & 1.74 & 0.80 & 0.55 \\
+Open interest in both legs & 1.74 & 1.08 & 0.74 \\
+Open interest of 100 contracts in both legs & 1.02 & 0.67 & 0.38 \\
+Both legs traded that day & 1.31 & 0.89 & 0.59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Liquidity is the real limit. Where both legs have an open interest of at least 100 contracts, the net Sharpe ratio is 1.02. For 46\% of the premium at least one leg did not trade on the day. With \$10 million at the peak the median order is between one and two contracts, but one order in ten would be more than a quarter of the open interest. We see \$10 million as the
+upper end, not as a start.
+
+\section{Limitations}
+\label{sec:limits}
+
+\begin{itemize}[nosep]
+\item The test was not seen only once. Version 1 had used US stocks of the same years, and the European prices were repaired twice after the first look. Each repair was written down before its result was known, and the final Sharpe ratio is the lowest of the three. Still, a clean test on new years is owed.
+\item Closing quotes are not trades. At the full half-spread the corrected Sharpe ratio is 1.04, at doubled costs 0.74.
+\item The edge fades. The weight of the energy budget has fallen from 0.206 to 0.127 in twelve years, and the weight of the past month's fall has nearly vanished.
+\item European quotes end in February 2023. After that the new securities are US funds, foreign shares and property trusts only.
+\item We ignore early exercise, changes in margin, interest, fees for borrowing stock, and taxes.
+\item The network of similar companies, the link to our earlier work, helps to forecast volatility in US stocks but adds nothing to the profit, and it is absent in Europe and for most of the other US securities.
+\item Points of neighbouring days in Figure~\ref{fig:cooling} share the same shocks, so the chi-square looks better than it is.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Options remember a shock for weeks longer than the stock does. The memory fades at about the same rate in US stocks, in Europe and in US funds. A law with six constants, learned in one market, prices this error in the others well enough to pay for the trading. That others had seen the direction of the effect makes it less surprising and more credible. What remains open is whether it
+can be traded at size, and whether it will last.
+
+\section*{Data and code availability}
+
+Prices and quotes are licensed from OptionMetrics, CRSP, Compustat and I/B/E/S through WRDS and cannot be shared. The rules, the outcome of every run, including the wrong ones, and the code are kept in the project repository, under \texttt{reports\_quake/}, \texttt{scripts/quake/} and \texttt{src/netspec/edge/}. The figures and the numbers in this draft are produced and checked by scripts in \texttt{paper5/}.
+
+\section*{Use of AI tools}
+
+The code, the analysis and the text of this draft were produced with an AI coding assistant (Claude) under the direction of the authors. The authors are responsible for the content.
+
+% =====================================================================
+% Draft note. Abstract or search summary only: cw2023, yan2022, bw2026, gs2009, gxz2018, lm2003, petersen2010, km2018.
+% Cited from general knowledge, to be read before submission: stein1989, mp2020, hp2016, blp2014, ff2015, lo2002, nw1987.
+\begin{thebibliography}{99}
+\bibitem[Bailey and L\'opez de Prado(2014)]{blp2014}
+D.~H. Bailey and M.~L\'opez de Prado.
+\newblock The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting and non-normality.
+\newblock \emph{Journal of Portfolio Management}, 40(5):94--107, 2014.
+
+\bibitem[Baule and Wasielewski(2026)]{bw2026}
+R.~Baule and N.~Wasielewski.
+\newblock Overreaction in implied volatility jumps.
+\newblock Working paper, 2026.
+
+\bibitem[Choy and Wei(2023)]{cw2023}
+S.~K. Choy and J.~Wei.
+\newblock Investor attention and option returns.
+\newblock \emph{Management Science}, 69(8):4845--4863, 2023.
+
+\bibitem[Fama and French(2015)]{ff2015}
+E.~F. Fama and K.~R. French.
+\newblock A five-factor asset pricing model.
+\newblock \emph{Journal of Financial Economics}, 116(1):1--22, 2015.
+
+\bibitem[Gao et~al.(2018)]{gxz2018}
+C.~Gao, Y.~Xing, and X.~Zhang.
+\newblock Anticipating uncertainty: Straddles around earnings announcements.
+\newblock \emph{Journal of Financial and Quantitative Analysis}, 53(6):2587--2617, 2018.
+
+\bibitem[Goyal and Saretto(2009)]{gs2009}
+A.~Goyal and A.~Saretto.
+\newblock Cross-section of option returns and volatility.
+\newblock \emph{Journal of Financial Economics}, 94(2):310--326, 2009.
+
+\bibitem[Hoberg and Phillips(2016)]{hp2016}
+G.~Hoberg and G.~Phillips.
+\newblock Text-based network industries and endogenous product differentiation.
+\newblock \emph{Journal of Political Economy}, 124(5):1423--1465, 2016.
+
+\bibitem[Kanniainen and Magris(2018)]{km2018}
+J.~Kanniainen and M.~Magris.
+\newblock Option market (in)efficiency and implied volatility dynamics after return jumps.
+\newblock arXiv:1810.12200, 2018.
+
+\bibitem[Lillo and Mantegna(2003)]{lm2003}
+F.~Lillo and R.~N. Mantegna.
+\newblock Power-law relaxation in a complex system: Omori law after a financial market crash.
+\newblock \emph{Physical Review E}, 68:016119, 2003.
+
+\bibitem[Lo(2002)]{lo2002}
+A.~W. Lo.
+\newblock The statistics of Sharpe ratios.
+\newblock \emph{Financial Analysts Journal}, 58(4):36--52, 2002.
+
+\bibitem[Muravyev and Pearson(2020)]{mp2020}
+D.~Muravyev and N.~D. Pearson.
+\newblock Options trading costs are lower than you think.
+\newblock \emph{Review of Financial Studies}, 33(11):4973--5014, 2020.
+
+\bibitem[Newey and West(1987)]{nw1987}
+W.~K. Newey and K.~D. West.
+\newblock A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix.
+\newblock \emph{Econometrica}, 55(3):703--708, 1987.
+
+\bibitem[Petersen et~al.(2010)]{petersen2010}
+A.~M. Petersen, F.~Wang, S.~Havlin, and H.~E. Stanley.
+\newblock Market dynamics immediately before and after financial shocks: Quantifying the Omori, productivity, and Bath laws.
+\newblock \emph{Physical Review E}, 82:036114, 2010.
+
+\bibitem[Stein(1989)]{stein1989}
+J.~Stein.
+\newblock Overreactions in the options market.
+\newblock \emph{Journal of Finance}, 44(4):1011--1023, 1989.
+
+\bibitem[Yan(2022)]{yan2022}
+J.~Yan.
+\newblock Overreaction to volatility shock and option returns.
+\newblock Working paper, Hong Kong University of Science and Technology, 2022.
+
+\end{thebibliography}
+
+\end{document}
