@@ -1,11 +1,13 @@
-"""European single-stock options for the heat-and-quakes law (OptionMetrics Europe on WRDS): closing quotes built from ticks, daily stock prices. Same states, straddles and hedge as `quake`; no report dates and no product network here, so a stock's own
-heat stands in for its peers'."""
+"""European single-stock options for the heat-and-quakes law: closing quotes built from ticks (OptionMetrics Europe), stock prices from Compustat Global (reports_quake/AMENDMENT2.md says why not OptionMetrics). Same states, straddles and hedge as `quake`; no report
+dates and no product network here, so a stock's own heat stands in for its peers'."""
 import threading, time
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd
 from netspec.edge import quake as q
 
 RAW = q.RAW / "quake_eu"; loc = threading.local()
+SHARES = "issuetype = 1"                                  # common stock
+NEAR, ENOUGH, MOST, CLOSE = .003, 3, .6, .03              # price match: gap, days at least, share of days at least; largest gap of an option's stock price to the day's close
 
 
 def ask(s):
@@ -20,18 +22,11 @@ def ask(s):
     raise RuntimeError(err)
 
 
-def stocks(y):
-    """Daily closes and total returns of optionable common stocks, each on the exchange and in the currency where it trades most in that year."""
-    f = RAW / f"stock_{y}.parquet"
+def kept(name, make):
+    f = RAW / f"{name}.parquet"
     if not f.exists():
-        d = ask(f"""select p.securityid::int s, p.exchange::int x, p.currency::int cur, p.date, p.closeprice::real px, p.totalreturn::real r, p.adjustmentfactor::real af, p.volume::float8 v from optionm_europe.security_price p join optionm_europe.security m using (securityid)
- where p.date between '{y}-01-01' and '{y}-12-31' and p.closeprice > 0 and p.volume > 0 and m.issuetype = 1 and p.securityid in (select distinct securityid from optionm_europe.option_history)"""); d["date"] = pd.to_datetime(d.date)
-        g = d.groupby(["s", "x", "cur"]).agg(n=("v", "size"), v=("v", "median")).reset_index(); g["k"] = g.n * np.log1p(g.v); d.merge(g.sort_values("k").drop_duplicates("s", keep="last")[["s", "x", "cur"]], on=["s", "x", "cur"]).to_parquet(f, index=False)
+        make().to_parquet(f, index=False, compression="zstd")
     return pd.read_parquet(f)
-
-
-def days(y0, y1):
-    d = pd.concat([stocks(y) for y in range(y0, y1 + 1)]).groupby("date").size(); return pd.DatetimeIndex(d.index[d > 150])
 
 
 def quotes(a):
@@ -46,28 +41,65 @@ def quotes(a):
 
 
 def pull(y0, y1):
-    RAW.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(4) as ex:
-        list(ex.map(stocks, range(y0 - 2, y1 + 1)))
-    D, F = days(y0, y1), q.fridays(y0 - 1, y1 + 1); J = [(D[k], b, c) for a, b, c in zip(F[:-2], F[1:-1], F[2:]) for k in range(D.searchsorted(a, side="right"), D.searchsorted(b, side="right"))]
+    RAW.mkdir(parents=True, exist_ok=True); D, F = pd.bdate_range(f"{y0}-01-01", f"{y1}-12-31"), q.fridays(y0 - 1, y1 + 1); J = [(D[k], b, c) for a, b, c in zip(F[:-2], F[1:-1], F[2:]) for k in range(D.searchsorted(a, side="right"), D.searchsorted(b, side="right"))]
     with ThreadPoolExecutor(5) as ex:
         return len(J), sum(ex.map(quotes, J))
 
 
+def underlying():
+    """Stock price stored with the option quotes: median of the day by stock and option exchange."""
+    def make():
+        one = lambda p: pd.read_parquet(p, columns=["s", "x", "u"]).groupby(["s", "x"]).u.agg(u="median", n="size").reset_index().assign(date=pd.Timestamp(p.stem))
+        with ThreadPoolExecutor(6) as ex:
+            return pd.concat(ex.map(one, sorted(RAW.glob("2*.parquet"))), ignore_index=True)
+    return kept("underlying", make)
+
+
+def match():
+    """Compustat Global share of each optionable common stock: by ISIN, else by price on one day in every second month."""
+    def make():
+        U = underlying(); ids = ",".join(map(str, sorted(U.s.unique()))); n = ask(f"select n.securityid::int s, n.isin, n.effectivedate d from optionm_europe.security_name n join optionm_europe.security m using (securityid) where m.{SHARES} and n.securityid in ({ids})"); every = ",".join(f"'{i}'" for i in n["isin"].dropna().unique())
+        a = n.merge(ask(f"select gvkey, iid, isin from comp_global_daily.g_security where isin in ({every})"), on="isin").sort_values("d").drop_duplicates("s", keep="last").assign(how="isin"); rest = list(set(n.s) - set(a.s)); u = U.sort_values("n").drop_duplicates(["s", "date"], keep="last"); d = pd.Series(sorted(u.date.unique())); d = d[d.dt.day.between(8, 18) & (d.dt.month % 2 == 1)]; d = list(d.groupby(d.dt.to_period("M")).first()); H = []
+        one = lambda t: ask(f"select gvkey, iid, prccd::float8 p from comp_global_daily.g_secd where datadate = '{t.date()}' and prccd > 0 and curcdd in ('EUR','GBP','CHF','SEK','NOK','DKK','USD','PLN','HUF','CZK') order by 3")
+        with ThreadPoolExecutor(5) as ex:
+            for t, p in zip(d, ex.map(one, d)):
+                x, v = u[(u.date == t) & u.s.isin(rest)], p.p.to_numpy()
+                for s, c in zip(x.s, x.u):
+                    for z in (1, 100, .01):
+                        i, j = np.searchsorted(v, [c * z * (1 - NEAR), c * z * (1 + NEAR)]); H += [(s, g, w) for g, w in zip(p.gvkey[i:j], p.iid[i:j])]
+        H = pd.DataFrame(H, columns=["s", "gvkey", "iid"]).groupby(["s", "gvkey", "iid"]).size().rename("hit").reset_index(); H["of"] = H.s.map(u[u.date.isin(d)].groupby("s").size()); H = H[(H.hit >= ENOUGH) & (H.hit >= MOST * H["of"])].sort_values("hit", ascending=False).drop_duplicates("s")
+        return pd.concat([a, H.assign(how="price")])[["s", "gvkey", "iid", "how"]]
+    return kept("match", make)
+
+
+def stocks(y):
+    """Daily closes, adjustment and return factors of the matched shares."""
+    def make():
+        m = match(); g, k = (",".join(f"'{i}'" for i in z.unique()) for z in (m.gvkey, m.gvkey + m.iid)); d = ask(f"select gvkey, iid, datadate date, curcdd cur, prccd::float8 px, ajexdi::float8 aj, trfd::float8 tr, cshtrd::float8 v from comp_global_daily.g_secd where datadate between '{y}-01-01' and '{y}-12-31' and gvkey in ({g}) and gvkey || iid in ({k}) and prccd > 0 and ajexdi > 0"); d["date"] = pd.to_datetime(d.date); return d.merge(m, on=["gvkey", "iid"]).drop(columns=["gvkey", "iid", "how"])
+    return kept(f"global_{y}", make)
+
+
 def moves(y0, y1):
-    d = pd.concat([stocks(y) for y in range(y0, y1 + 1)]); d = d[d.date.isin(days(y0, y1))].drop_duplicates(["s", "date"]); px, R = (d.pivot(index="date", columns="s", values=c) for c in ("px", "r")); g = px / px.ffill(limit=5).shift(1) - 1; R = R.where((R > -1) & (R < 3)); R = R.where(R.notna(), g.where(g.abs() < .2)); g = g.where((np.log1p(R) - np.log1p(g)).abs() < .1, R)
-    return R.index, R.columns.to_numpy(), dict(r=R.to_numpy("float32"), rx=np.nan_to_num(g.to_numpy("float32")), m=R.median(axis=1).to_numpy("float32"))
+    with ThreadPoolExecutor(5) as ex:
+        d = pd.concat(ex.map(stocks, range(y0, y1 + 1))).sort_values(["s", "date"]).drop_duplicates(["s", "date"], keep="last")
+    n = d.groupby("date").size(); d = d[d.date.isin(n.index[n > 150])]; d["tr"] = d.groupby("s").tr.ffill().fillna(1); d["p"] = d.px / d.aj; px, p, tr, cur = (d.pivot(index="date", columns="s", values=c) for c in ("px", "p", "tr", "cur")); old = lambda x: x.ffill(limit=5).shift(1); g = (p / old(p) - 1).where(cur == old(cur)); R = (1 + g) * tr / old(tr) - 1; g = g.where((np.log1p(R) - np.log1p(g)).abs() < .1, R)
+    return R.index, R.columns.to_numpy(), dict(px=px.to_numpy(), r=R.to_numpy("float32"), rx=np.nan_to_num(g.to_numpy("float32")), m=R.median(axis=1).to_numpy("float32"))
+
+
+def at_close(D, names, M):
+    """(stock, option exchange, day) where the stock price stored with the options is the day's close, up to the usual ratio of the two over the ten days before."""
+    U = underlying(); U = U[U.date.isin(D) & U.s.isin(names)].sort_values(["s", "x", "date"]); U["gap"] = np.log(U.u / M["px"][D.get_indexer(U.date), np.searchsorted(names, U.s)]); use = U.groupby(["s", "x"]).gap.transform(lambda v: v.shift(1).rolling(10, min_periods=3).median()); ok = U[(U.gap - use).abs() < CLOSE]; return {t: set(zip(x.s, x.x)) for t, x in ok.groupby("date")}
 
 
 def straddles(x, names):
     """One straddle a stock: the exchange with the tightest quotes, there the strike nearest to the stock price at the time of the quote."""
     x = x[x.s.isin(names)]; c, p = (x[x.cp == s] for s in "CP"); m = c.merge(p, on=["s", "x", "k", "fri"], suffixes=("", "_p")); m["off"] = np.log(m.k / m.u).abs(); m = m[m.off < .05]; m["mid"] = (m.bid + m.ask + m.bid_p + m.ask_p) / 2; m["hs"] = (m.ask - m.bid + m.ask_p - m.bid_p) / 2 / m.mid; m = m.merge(m.sort_values("hs").drop_duplicates("s")[["s", "x"]], on=["s", "x"]).sort_values("off").drop_duplicates("s")
-    return pd.DataFrame({"j": np.searchsorted(names, m.s), "k": m.k, "S": m.u.astype(float), "mid": m.mid, "hs": m.hs, "iv": np.where((m.iv > 0) & (m.iv_p > 0), (m.iv + m.iv_p) / 2, np.nan), "volume": np.minimum(m.vol, m.vol_p), "oi": np.minimum(m.oi, m.oi_p)}).reset_index(drop=True)
+    return pd.DataFrame({"j": np.searchsorted(names, m.s), "x": m.x, "k": m.k, "S": m.u.astype(float), "mid": m.mid, "hs": m.hs, "iv": np.where((m.iv > 0) & (m.iv_p > 0), (m.iv + m.iv_p) / 2, np.nan), "volume": np.minimum(m.vol, m.vol_p), "oi": np.minimum(m.oi, m.oi_p)}).reset_index(drop=True)
 
 
 def panel(y0, y1, first, last, band=q.BAND2):
     """As `quake.panel`, second monthly expiry."""
-    D, names, M = moves(y0, y1); X = q.states(D, names, M, pd.DataFrame({"i": [], "j": [], "day": []}, dtype=int)); rows, prev = [], None
+    D, names, M = moves(y0, y1); X = q.states(D, names, M, pd.DataFrame({"i": [], "j": [], "day": []}, dtype=int)); good = at_close(D, names, M); rows, prev = [], None
     for f in sorted(RAW.glob("2*.parquet")):
         d = pd.Timestamp(f.stem)
         if d not in D or not pd.Timestamp(first) <= d <= pd.Timestamp(last):
@@ -76,7 +108,7 @@ def panel(y0, y1, first, last, band=q.BAND2):
         t, end = D.get_loc(d), D.searchsorted(fri, side="right") - 1; old, prev = prev, (fri, t, m.set_index("j").iv) if m is not None else None
         if m is None or old is None or old[:2] != (fri, t - 1) or end - t < 7 or fri > D[-1] or fri > pd.Timestamp(last):
             continue
-        m["seen"] = old[2].reindex(m.j).to_numpy(); j = m.j.to_numpy(); m = m[(m.hs <= .125) & (m.iv > 0) & (m.seen > 0) & np.isfinite(X["h63"][t - 1, j]) & np.isfinite(X["h252"][t - 1, j])]; j = m.j.to_numpy()
+        m["seen"] = old[2].reindex(m.j).to_numpy(); j = m.j.to_numpy(); sure = good.get(d, set()); m = m[np.array([(s, e) in sure for s, e in zip(names[j], m.x)], bool) & (m.hs <= .125) & (m.iv > 0) & (m.seen > 0) & np.isfinite(X["h63"][t - 1, j]) & np.isfinite(X["h252"][t - 1, j])]; j = m.j.to_numpy()
         if len(m) < 30:
             continue
         rx, rt = M["rx"][t:end + 1][:, j].astype(float), np.nan_to_num(M["r"][t:end + 1][:, j]).astype(float); rx[0] = rt[0] = 0; S = m.S.to_numpy() * np.cumprod(1 + rx, 0); Dv = np.zeros(S.shape); Dv[1:] = S[:-1] * (rt - rx)[1:]; mid = m.mid.to_numpy()

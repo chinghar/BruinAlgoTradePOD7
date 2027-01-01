@@ -1,4 +1,4 @@
-"""The four claims about the law on the securities it was never taught on (Europe, US others), second-month straddles. Usage: physics2.py design | test   (test only after run2.py test)"""
+"""The four claims about the law on the securities it was never taught on (Europe, US others), second-month straddles. Usage: physics2.py design | repaired   (repaired only after run2.py repaired)"""
 import json, sys, warnings
 warnings.filterwarnings("ignore")
 import numpy as np, pandas as pd
@@ -19,7 +19,7 @@ def tables(Z):
 
 
 if __name__ == "__main__":
-    mode = sys.argv[1]; assert mode == "design" or (run2.OUT / "test2.lock").exists(), "the test has not been run"
+    mode = sys.argv[1]; assert mode == "design" or (run2.OUT / f"{mode}2.lock").exists(), "the test has not been run"
     Z = run2.load(mode); a, b, _ = run2.SPAN[mode]; Z = Z[Z.fri.dt.year.between(a, b)]; J = {}
     for lab, k in {"fresh": Z.g > 0, "Europe": Z.g == 1, "others": Z.g == 2}.items():
         o = tables(Z[k]); J[lab] = {n: json.loads(t.to_json(orient="split")) for n, t in o.items()}; print("=====", lab)

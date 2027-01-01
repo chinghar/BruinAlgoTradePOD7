@@ -1,0 +1,45 @@
+g                   0          2
+straddles  133295.000  66522.000
+days          157.000    157.000
+names        1591.000    886.000
+spread          0.043      0.051
+               2025
+budget        0.127
+shock memory -0.049
+quake due     0.018
+none due      0.001
+fall          0.036
+far           0.034
+loadings not estimated
+all US net % by year {2025: 9.1} doubled costs {2025: 0.4}
+others net % by year {2025: 2.1} doubled costs {2025: 0.9}
+US common net % by year {2025: 5.9} doubled costs {2025: -0.9}
+             LAW  LAW full spread  LAW x2  PLAIN   KNOWN
+cycles     8.000            8.000   8.000  8.000   8.000
+gross      2.791            1.831   1.428    NaN  -0.678
+sr         1.372            0.412   0.159    NaN  -1.154
+sr_lo        NaN              NaN     NaN    NaN     NaN
+dsr          NaN              NaN     NaN    NaN     NaN
+alpha        NaN              NaN     NaN    NaN     NaN
+t            NaN              NaN     NaN    NaN     NaN
+ret        0.137            0.022   0.006  0.000  -0.001
+vol        0.100            0.054   0.035  0.000   0.001
+cost       0.131            0.071   0.043  0.000   0.000
+n        180.707           77.583  43.115  0.087  25.246
+capital    1.862            1.386   1.193  1.000   1.004
+won        0.625            0.500   0.500  0.000   0.500
+maxdd     -0.027           -0.028  -0.023  0.000  -0.001
+worst     -0.015           -0.015  -0.015  0.000  -0.000
+early      0.282            0.109   0.070  0.000  -0.001
+late      -0.009           -0.064  -0.059  0.000  -0.001
+                             sr  sr_lo   t   ret   vol  dsr  early  late  maxdd
+others    LAW              0.88    NaN NaN  0.03  0.04  NaN  -0.01  0.07  -0.02
+          LAW full spread  1.03    NaN NaN  0.02  0.02  NaN  -0.01  0.05  -0.01
+          LAW x2           0.98    NaN NaN  0.01  0.01  NaN  -0.00  0.03  -0.01
+          KNOWN           -1.08    NaN NaN -0.00  0.00  NaN  -0.00 -0.00  -0.00
+US common LAW              0.99    NaN NaN  0.09  0.09  NaN   0.28 -0.11  -0.04
+          LAW full spread -0.10    NaN NaN -0.01  0.05  NaN   0.11 -0.13  -0.04
+          LAW x2          -0.35    NaN NaN -0.01  0.04  NaN   0.07 -0.10  -0.03
+          KNOWN           -0.94    NaN NaN -0.00  0.00  NaN  -0.00 -0.00  -0.00
+{'return > 0': True, 'net Sharpe >= 0.5': True}
+.venv/bin/python -W ignore scripts/quake/run2.py held  2.71s user 1.41s system 103% cpu 3.980 total
