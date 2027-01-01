@@ -1,0 +1,28 @@
+{
+ "formation_start": "1984-10-31",
+ "realisation_start": "1984-11-30",
+ "start": "1984-11-30",
+ "end": "1996-12-31",
+ "months": 146,
+ "sr_gross": 2.5440421287293704,
+ "sr_net": 2.2768075380515995,
+ "ann_net": 0.1203120140042045,
+ "turnover": 0.9508914620112653,
+ "alpha_ann": 0.1036241643125132,
+ "alpha_t": 5.93607862130581,
+ "alpha_t_no_strev": 6.097353256262336,
+ "betas": {
+  "Mkt-RF": 0.007,
+  "SMB": -0.126,
+  "HML": 0.26,
+  "RMW": 0.12,
+  "CMA": -0.39,
+  "Mom": 0.088,
+  "ST_Rev": 0.073
+ },
+ "min_leg": 75,
+ "min_leg_held": 72,
+ "pass_alpha": true,
+ "pass_coverage": true,
+ "PASS": true
+}
