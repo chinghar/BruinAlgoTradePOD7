@@ -1,0 +1,20 @@
+"""Ceiling test on variance trades in European index options (hedged with the futures), 2002-2012. Daily gain of a fixed-expiry variance position in volatility points; market-wide and one index against the others; learner trained on earlier years only; entry one close late; costs in volatility points."""
+import sys; sys.path[:0] = ["scratch"]
+import numpy as np, pandas as pd, lightgbm as lgb
+from vx1 import A, R, O
+K = pd.read_parquet(O + "cash_long.parquet").pivot_table(index="date", columns="name", values="c").reindex(R.index); N = ["ESTX50", "DAX", "CAC", "FTSE", "AEX", "SMI", "OMX", "BEL"]; C = np.log(K[N]).diff(); COST = pd.Series({"ESTX50": .3, "DAX": .3, "CAC": .5, "FTSE": .4, "AEX": .5, "SMI": .5, "OMX": .7, "BEL": 1.})
+def gain(n, tau):
+    a = A.loc[n].dropna(subset=[30, 60, 91]).reindex(R.index).dropna(subset=[30, 60, 91]); dd = a.index; k = np.array(a.columns, float); W = a.to_numpy() ** 2 * k / 365; gap = np.r_[1, np.diff(dd).astype("timedelta64[D]").astype(int)]; r = C[n].reindex(dd).fillna(0).to_numpy()
+    def w(i, t): g = np.isfinite(W[i]); return np.interp(t, np.r_[0, k[g]], np.r_[0, W[i][g]])
+    o = [np.nan] + [(r[i] ** 2 + w(i, tau - gap[i]) - w(i - 1, tau)) / (2 * np.sqrt(w(i - 1, tau) * 365 / tau) * tau / 365) * 100 if gap[i] < 6 else np.nan for i in range(1, len(dd))]; return pd.Series(o, dd)
+G = pd.DataFrame({n: gain(n, 45) for n in N}).reindex(R.index).clip(-15, 30); iv = pd.DataFrame({n: np.log(A.loc[n][30]) for n in N}).reindex(R.index).ffill(limit=2); i3 = pd.DataFrame({n: np.log(A.loc[n][91]) for n in N}).reindex(R.index).ffill(limit=2); rv = {k: np.log((C ** 2).rolling(k).mean() * 252 + 1e-5) / 2 for k in (5, 21, 63)}; s = lambda a: a.mean() / a.std() * 252 ** .5
+print("long variance, 45 days: mean gain a day in vol points", G.mean().round(3).to_dict(), "sd", G.std().round(2).to_dict(), "short Sharpe", (-G.mean() / G.std() * 252 ** .5).round(2).to_dict())
+pm = lambda x: pd.DataFrame({n: x.drop(columns=n).mean(axis=1) for n in N}); f = {"iv": iv, "sl": i3 - iv, "v5": iv - rv[5], "v21": iv - rv[21], "v63": iv - rv[63], "gap": iv - pm(iv), "gv": (iv - rv[21]) - pm(iv - rv[21]), "gs": (i3 - iv) - pm(i3 - iv), "d1": iv.diff(), "d5": iv.diff(5), "pd1": pm(iv.diff()), "pd5": pm(iv.diff(5)), "r1": C / np.exp(iv) * 16, "r5": C.rolling(5).sum() / np.exp(iv) * 7, "r21": C.rolling(21).sum() / np.exp(iv) * 3.5, "gm": (iv - pm(iv)).rolling(250, min_periods=120).mean(), "lv": iv - iv.rolling(250, min_periods=120).mean()}
+X = pd.concat({k: v.stack(future_stack=True) for k, v in f.items()}, axis=1).astype("float32"); dt = X.index.get_level_values(0); sd = G.rolling(250, min_periods=120).std()
+for rel in (0, 1):
+    Q = G.sub(G.mean(axis=1), axis=0) if rel else G; q = Q.rolling(250, min_periods=120).std(); Y = (Q.rolling(5).sum().shift(-6) / q / 5 ** .5).clip(-5, 5); y = Y.stack(future_stack=True).reindex(X.index); out = []
+    for a in range(2004, 2013):
+        tr = (dt < pd.Timestamp(a, 1, 1) - pd.Timedelta(days=12)) & y.notna().to_numpy(); te = dt.year == a; k = lgb.train(dict(objective="l2", learning_rate=.03, num_leaves=10, min_data_in_leaf=300, feature_fraction=.5, bagging_fraction=.6, bagging_freq=1, lambda_l2=50, verbose=-1, num_threads=6, seed=1), lgb.Dataset(X[tr], y[tr]), 120); out.append(pd.Series(k.predict(X[te]), X.index[te]))
+    w = pd.concat(out).unstack(); w = w.sub(w.mean(axis=1), axis=0) if rel else w; rules = {"learner": w, "rule: short where implied is above realized": -(f["v21"].sub(f["v21"].mean(axis=1), axis=0) if rel else f["v21"] * 0 + 1).reindex(w.index)}
+    for nm, w in rules.items():
+        w = (w / q.reindex(w.index)).rolling(5).mean(); w = w.div(w.abs().sum(axis=1), axis=0); z = w.shift(2); g = (z * G.reindex(w.index)).sum(axis=1)["2004-02":]; c = (w.shift(1).diff().abs() * COST).sum(axis=1).shift(1)["2004-02":]; print(f"{'one against the rest' if rel else 'market-wide'} {nm}: gross {s(g):+.2f} net {s(g - c):+.2f} by year", (g - c).groupby(g.index.year).apply(s).round(1).to_dict(), "gain a day", round(g.mean(), 3), "cost", round(c.mean(), 3))

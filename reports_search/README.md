@@ -46,3 +46,38 @@ These are screening results, not registered tests. They come from notes taken du
 | Phase slip: will the report fall before expiry? | The date can be forecast (AUC 0.97) and surprise dates move straddles by 15 to 18%, but peers' slips add nothing and the gain roughly halves after 2006 | Dropped. Design years only |
 | STOXX sector and country futures: gaps, one-way coupling | Gaps over five days fade a little (gross Sharpe 0.9), net of costs far less; one-way coupling gives nothing | Dropped. Design years only |
 | Creep of dividend futures (idea 33) | Real on unseen years (t 3.7) | Failed its frozen test. See [result](../reports_creep/RESULTS.md) |
+
+# European futures with a longer design window (2027-01-01, afternoon)
+
+Goal: a new physics-based idea on European futures, with more design years than the four that misled us in idea 33. **Nothing reached the bar, so no frozen test was run.** Futures prices of 2013 and later were not read in this round. They stay free for a later test, except the Euro Stoxx 50 future, its dividend strip and the Bund future in 2013-2020, which idea 33 used. The split of the years was fixed before the screens. A written rules file was planned but not made, so these are screens, not registered tests.
+
+Scripts in `scripts/search32/`: `lx1` to `lx9`, `ox1`, `ox2`, `vx1`, `vx2`, `pz1` to `pz4`, `dv1`, `se1`, `vp1`, `ctl1`, `hy1`, `am1`, `am2`, `cv1`. All but the two data pulls (`lx1`, `ox1`) were run again before this was committed, and the numbers below were checked against that run.
+
+## The longer window
+Official closes of eight national indices go back to 1988 or earlier, Brussels to the end of 1990 (Compustat Global). From 2007 on their daily returns match the futures settlements (correlation 0.97 or more in 40 of 48 market-years, the lowest about 0.88), so they can stand in for futures. Bond and rate futures start in 2007 at the earliest; no longer German bond history was found on WRDS. Volatility futures trade properly from 2010. Rebuilt from index options they go back to 2002 (daily correlation 0.85 to 0.91 with the nearest real contract in 2010-2012, up to 60 days out).
+
+## What was screened (all data to 2012, Sharpe ratios a year)
+
+| Idea | What was found | Outcome |
+|---|---|---|
+| Plain map: own past moves, turn of the month, bond month end | Market trend over 1 to 12 months 0.5 to 0.7 gross since 1988, but -0.2 to 0.4 in 2007-2012. Short rates and Schatz follow their own moves, about 1.0 gross at best; the slope between Schatz and Bobl does so at 1.3 to 1.6 gross, but -0.2 net. Bonds in the last three days of the month 0.85 gross | Known effects, below the bar |
+| Learner on everything in daily closes and the calendar, eight indices, 1995-2012 | Market direction 0.6 to 0.9 net, 0.1 to 0.5 in the last three years; one index against the others below 0 net | Too low |
+| The same on 47 sector and country futures, 2008-2012 | Gross 1.74 at the settlement, 0.10 one settlement later | Price noise |
+| Spring pressed against its stop: close near the day's high or low | No rebound in Europe (-0.4) | Nothing |
+| Yield curve as a stiff rod: short kinks relax faster | True in Short Sterling: in five days 12% of the longest wave is gone, 57% of the shortest but one | In the two large strips 0.1 to 0.6 bp a trade against a cost of 0.5 bp, on two years of data. Thin strips look better on paper (Swiss up to 1.1 net) |
+| A shock at the short end of the German yield curve travels to the long end | One way, as a travelling pulse should: short slope to long slope 1.59 gross, the other way 0.23 | 0.62 net, below zero one settlement later |
+| 15 option signals, among them open interest as a potential well and the depth of a volatility shock | All below 0.7 gross; learner -1.2 to +0.2 net | Nothing |
+| Heat flow between eight volatility markets and the VIX | Adds nothing to the slope of the market's own curve (t 1.2) | Nothing. The known slope trade has 1.59 gross here, but its US twin fell from 1.74 to 0.32 net after 2012 |
+| Each country's own phase in the month | -1.4 to -0.4 net | Nothing |
+| Crystal growth: speed of the roll into the next contract | No link with later prices (501 rolls of share futures; bonds -0.01 on 24 quarters). After early rolls the last move of the calendar spread is smaller (correlation -0.68) | That move is under 2 bp on average |
+| Tether of a dividend future to its final value | From the end of June to the end: -0.7% to +1.3% in 2009-2012, +4.1% in 2008 | One bet a year |
+| Variance of one index against the others, hedged with futures | 1.05 gross, -1.49 net | Costs |
+| Hysteresis memory, closing loops, arrow of time, neighbours' front, yield point, hot springs, fitted ringing | None beats the known one-year trend (0.63 net, 0.1 in 2007-2012) once entered one close later | Nothing |
+| One-way coupling: an index that turns behind the market goes on following it | Nine liquid futures 2.25 gross, 0.85 net; by two-year period 1.8, 0.8, 0.2 net | Fades, and part of it looks like a difference in settlement minutes |
+
+## How far these results reach
+- The learner is not proof that no law exists. In a control, a planted law between indices with gross Sharpe 3.7 was found, one with 2.0 was not, and neither was a market-direction law with 1.0. Strong and fast laws are ruled out, weaker ones are not.
+- OptionMetrics takes its cash index closes later than the futures settlements. Signals built on them look ahead: one showed a gross Sharpe of 1.57 that was not real.
+- The sign of the one-way coupling was first coded the wrong way round and turned after the result was seen. Both tries count.
+- Roughly 500 signal variants were looked at. Add them to the 1,570 counted so far.
+- Not screened: single-stock futures (thin), swap futures (from 2009), and anything around bond auctions (the calendar needs outside data).
