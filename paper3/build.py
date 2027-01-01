@@ -1,13 +1,13 @@
-"""Readable PDF of paper.tex without a TeX installation: LaTeX subset -> HTML -> Chrome print. Usage: python paper3/build.py
+"""Readable PDF of paper.tex without a TeX installation: LaTeX subset -> HTML -> Chrome print. Usage: python paper3/build.py [FOLDER of another paper]
 shortcut: knows only the commands this paper uses; with TeX installed, compile paper.tex itself instead."""
-import html, io, re, subprocess, tempfile
+import html, io, re, subprocess, sys, tempfile
 from pathlib import Path
 import matplotlib; matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 
-HERE = Path(__file__).resolve().parent; CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+HERE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent; CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 s = re.sub(r"(?<!\\)%.*", "", (HERE / "paper.tex").read_text()); head, body = s.split(r"\begin{document}"); body = body.split(r"\end{document}")[0]
-SYM = {r"\gamma": "γ", r"\sigma": "σ", r"\Sigma": "Σ", r"\beta": "β", r"\le": "≤", r"\top": "⊤", r"\,": " ", r"\ ": " "}
+SYM = {r"\gamma": "γ", r"\sigma": "σ", r"\Sigma": "Σ", r"\beta": "β", r"\lambda": "λ", r"\kappa": "κ", r"\le": "≤", r"\top": "⊤", r"\,": " ", r"\ ": " "}
 
 
 def inline(m):
@@ -81,7 +81,7 @@ for k, h in (("itemize", "ul"), ("enumerate", "ol")):
 t = re.sub(r"\\paragraph\{([^}]*)\}", r"\n\n<b>\1</b>&ensp;", t)
 for _ in range(2):
     t = re.sub(r"\\emph\{([^{}]*)\}", r"<em>\1</em>", re.sub(r"\\textbf\{([^{}]*)\}", r"<b>\1</b>", re.sub(r"\\texttt\{([^{}]*)\}", r"<code>\1</code>", t)))
-for a, b in {r"\%": "%", r"\&": "&amp;", r"\_": "_", "{,}": ",", "---": "—", "--": "–", "``": "“", "''": "”", r"\'o": "ó", r"\^a": "â", "~": " ", r"\centering": "", r"\smallskip": "", r"\medskip": "<br>", r"\bigskip": "", r"\noindent": "", r"\\": "<br>"}.items():
+for a, b in {r"\%": "%", r"\&": "&amp;", r"\_": "_", "{,}": ",", "---": "—", "--": "–", "``": "“", "''": "”", r"\'o": "ó", r"\^a": "â", r"\'A": "Á", "~": " ", r"\centering": "", r"\smallskip": "", r"\medskip": "<br>", r"\bigskip": "", r"\noindent": "", r"\\": "<br>"}.items():
     t = t.replace(a, b)
 left = sorted(set(re.findall(r"\\[A-Za-z]+", t))); assert not left, left
 P = [p.strip() for p in re.split(r"\n\s*\n", t) if p.strip()]; t = "\n".join(p if re.match(r"<(h\d|ul|ol|figure|div|p\b)|@@", p) else f'<p class="ref">{p[5:]}</p>' if p.startswith("@bib") else f"<p>{p}</p>" for p in P); t = re.sub(r"@@(\d+)@@", lambda m: keep[int(m[1])], t).replace("\ue000", "$")

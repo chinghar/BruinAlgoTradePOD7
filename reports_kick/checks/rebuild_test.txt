@@ -1,0 +1,10 @@
+positions 6177890; next-day return found in the raw file 99.24%; equal to the engine's 99.767%
+trades 1966836; kick equal to print over the 15:59:50 quote 100.000%; trades against the kick 92.493%; print equal to the CRSP close 98.59%; over 1% of volume 0.001%
+in dollars: traded against the kick 97.75%, other exits 2.25%; of all dollars, print missing or different from the close 1.13%
+trading cost, $M: rebuilt 29.439, engine 29.438
+days 3019; net Sharpe rebuilt 1.185, engine 1.175; yearly return 8.32% and 8.27%; correlation 0.99775; largest daily gap 47.07 bp
+those other exits charged 10 bp more: net Sharpe 1.128, yearly return 7.94%
+those other exits charged 25 bp more: net Sharpe 1.058, yearly return 7.44%
+those other exits charged 50 bp more: net Sharpe 0.941, yearly return 6.61%
+hedge set before the auction, for the positions then held: net Sharpe 0.75 daily, 0.57 monthly, yearly return 10.30%, correlation with SPY -0.02 (as tested 0.14)
+no hedge at all: net Sharpe 0.72 daily, 0.62 monthly, yearly return 10.24%, correlation with SPY 0.20 (as tested 0.14)

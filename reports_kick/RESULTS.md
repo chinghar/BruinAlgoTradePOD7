@@ -44,7 +44,7 @@ Rules frozen in `PREREG2.md` before any run on 2013-2024. Each run was made once
 Capital, test years then held-back years, daily net Sharpe: $10 million 1.50 and 2.07, $50 million 1.17 and 1.68, $250 million 1.02 and 1.50.
 
 ### How strong the evidence is
-- US common stocks of 2013-2024 are a second look. Version 1 failed on them, and the first change in version 2 was chosen after seeing why. Alone they reach 0.96 daily, 1.05 monthly. The other group (funds, foreign and depositary shares, property trusts) and the years 2025-2026 were first looks.
+- US common stocks of 2013-2024 are a second look. Version 1 failed on them, and the first change in version 2 was chosen after seeing why. Alone they reach 0.96 daily, 1.04 monthly. The other group (funds, foreign and depositary shares, property trusts) and the years 2025-2026 were first looks.
 - The Deflated Sharpe stays at 0.95 or more up to a count of 197 strategies. The bar counted 120. About a dozen other ideas were screened while version 2 waited for its quotes, all on 2004-2012 only.
 - The edge faded after 2020. 2023 was weak and 2024 lost 1.0%. 2025 and 2026 were good again. Two years cannot show whether that lasts.
 - Risk is uneven: volatility of 2 to 4% until 2019, 14 and 16% in 2020 and 2021, 4 to 9% since. Worst drawdown 19.1%, from 27 January to 18 March 2020.
@@ -84,7 +84,14 @@ The fee matters. The charge of 1 bp plus a quarter of a cent comes to $0.0072 to
 - Changes after the freeze: the data path for 2025-2026 in `kick.py`, `run.py` and `run2.py`. The rule is the same: today's code reproduces the design run of the frozen code exactly (18 books, 1,760 days, same file hash).
 - One held-back day has no quotes (24 February 2026, table missing at the source). The engine treated every stock as gone, sold $96 million of the $160 million of positions at that close and built the book up again over the following days. That is the result as run.
 
+### Added later, while writing the paper (`paper4/`): the pull has weakened
+Measured on common stocks against the 16:00 quotes (`describe.py`, tables in `checks/`). No rule was changed.
+- Share of a kick left at the next close: 7% in 2006-2012, 18% in 2013-2024, 73% in 2025-2026 (standard errors 3, 4 and 10). It was also high in 2017 (71%) and 2022 (65%).
+- The book still earned money in 2025-2026. Kicks above 25 bp were 6% of the dollars traded and brought 47% of the gain of the day's trades; smaller kicks earned 1.9 to 3.9 bp per dollar, no more than the cost of 4.0.
+- So the held-back pass supports the trading rule. It is not evidence that the average kick still comes back.
+
 ### Novelty
+Correction: [Jegadeesh and Wu (2022)](https://ideas.repec.org/a/eee/jfinec/v143y2022i3p1120-1139.html) already report that strategies on closing-auction impact and its reversal are profitable. Only the abstract could be read, so how they treat costs is unknown.
 Known: closing prices stray from the last quotes and come back ([Bogousslavsky and Muravyev](https://www.aeaweb.org/conference/2021/preliminary/paper/H9T4hef7)); the day's returns reverse in the last half hour ([End-of-Day Reversal](https://www3.nd.edu/~zda/EOD.pdf)); graph Laplacians group stocks for statistical arbitrage ([example](https://ora.ox.ac.uk/objects/uuid:173a88b2-f00c-4346-8868-aabbd97ec8d7/files/dt722h970m)); peers' day and night returns spill over ([Decoding Momentum Spillover Effects](https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/decoding-momentum-spillover-effects/EB6BE5A096753108881E1514E54035DF)).
 Not found in searches on 2026-12-31: a rule that trades closing-auction kicks as a damped spring on a peer network, with an elastic limit, a news filter and the auction's temperature as risk control, and that is tested after price impact. The parts are known; the combination and the costed test are what is new.
 

@@ -1,0 +1,5 @@
+stocks ordered 10 s before the close, others 10 s: net Sharpe 1.29 daily, 1.28 monthly, 8.7% a year
+stocks ordered 20 s before the close, others 20 s: net Sharpe 1.16 daily, 1.28 monthly, 7.1% a year
+stocks ordered 30 s before the close, others 30 s: net Sharpe 0.98 daily, 1.15 monthly, 5.9% a year
+stocks ordered 60 s before the close, others 60 s: net Sharpe 0.73 daily, 0.92 monthly, 4.2% a year
+stocks ordered 10 s before the close, others 60 s: net Sharpe 1.06 daily, 1.14 monthly, 6.9% a year

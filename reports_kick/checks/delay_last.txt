@@ -1,0 +1,5 @@
+limits from the real quotes of 15:59:00: net Sharpe 0.49 daily, 0.44 monthly, 3.92% a year, earned 6.0 bp per dollar traded
+limits from the real quotes of 15:59:20: net Sharpe 0.58 daily, 0.50 monthly, 4.86% a year, earned 6.2 bp per dollar traded
+limits from the real quotes of 15:59:30: net Sharpe 0.73 daily, 0.65 monthly, 6.40% a year, earned 6.6 bp per dollar traded
+limits from the real quotes of 15:59:40: net Sharpe 0.91 daily, 0.83 monthly, 8.50% a year, earned 7.1 bp per dollar traded
+limits from the real quotes of 15:59:45: net Sharpe 1.53 daily, 1.31 monthly, 14.80% a year, earned 9.4 bp per dollar traded

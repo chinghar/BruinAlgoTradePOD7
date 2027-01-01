@@ -1,0 +1,4 @@
+positions 1137996; with two TAQ prints 98.9% of dollars; return equal within 2 bp 98.8% of those dollars
+files used by the engine: net Sharpe 1.68 daily, 1.47 monthly, 13.69% a year
+TAQ prints (dividends missing, splits left out): net Sharpe 1.68 daily, 1.47 monthly, 13.71% a year
+midpoint to midpoint at 16:00, so without the gain from the kick itself: net Sharpe 0.57 daily, 0.50 monthly, 4.59% a year

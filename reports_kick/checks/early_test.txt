@@ -1,0 +1,9 @@
+stocks days with 15:59:50 quotes 2994 of 2994
+others days with 15:59:50 quotes 2994 of 2994
+all days 118, traded $1628M, filled early 55.8% at a cost of 2.59 bp per dollar traded, extra fills 40.3% worth 1.28 bp
+others days 59, traded $510M, filled early 55.4% at a cost of 2.64 bp per dollar traded, extra fills 32.1% worth 0.91 bp
+stocks days 59, traded $1118M, filled early 56.0% at a cost of 2.56 bp per dollar traded, extra fills 44.0% worth 1.44 bp
+2013 days 40, traded $380M, filled early 46.9% at a cost of 1.87 bp per dollar traded, extra fills 19.9% worth 0.46 bp
+2017 days 28, traded $422M, filled early 57.5% at a cost of 2.99 bp per dollar traded, extra fills 39.3% worth 1.32 bp
+2021 days 50, traded $826M, filled early 59.1% at a cost of 2.71 bp per dollar traded, extra fills 50.2% worth 1.63 bp
+net edge of the book on all days, bp per dollar traded 5.6
